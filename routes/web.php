@@ -9,11 +9,11 @@ use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\RoleManagementController;
 use App\Http\Controllers\Dashboard\ModuleController;
-
+use App\Http\Controllers\Dashboard\JobSeekerDashboardController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\JobController;
 use App\Http\Controllers\Portal\WorkController;
-
+use App\Http\Controllers\Dashboard\JobSeekerCvController;
 use App\Http\Controllers\Employer\EmployerJobController;
 
 
@@ -207,6 +207,42 @@ Route::middleware(['auth'])
                     });
 
             });
+
+
+
+
+Route::middleware(['auth', 'active.role:job-seeker'])
+    ->prefix('dashboard/job-seeker')
+    ->name('job-seeker.')
+    ->group(function () {
+
+        // চাকরিপ্রার্থীর ড্যাশবোর্ড
+        Route::get('/', [JobSeekerDashboardController::class, 'index'])
+            ->name('index');
+
+        // নিজের আবেদনসমূহ
+        Route::get('/applications', [JobSeekerDashboardController::class, 'applications'])
+            ->name('applications.index');
+
+    });
+
+
+
+Route::middleware(['active.role:job-seeker'])
+    ->prefix('job-seeker/cv-builder')
+    ->name('job-seeker.cv-builder.')
+    ->group(function () {
+
+        Route::get('/', [JobSeekerCvController::class, 'index'])
+            ->name('index');
+
+        Route::put('/', [JobSeekerCvController::class, 'update'])
+            ->name('update');
+
+        Route::get('/print', [JobSeekerCvController::class, 'print'])
+            ->name('print');
+
+    });
 
 
 

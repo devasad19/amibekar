@@ -346,7 +346,12 @@ class EmployerJobController extends Controller
 
             'status' => $validated['submit_action'] === 'draft'
                 ? 'draft'
-                : 'pending',
+                : 'published',
+            'published_at' => now(),
+            'approved_at' => now(),
+            'approved_by' => auth()->id(),
+
+
         ]);
 
         return redirect()

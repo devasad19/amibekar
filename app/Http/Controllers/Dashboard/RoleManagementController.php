@@ -19,6 +19,7 @@ class RoleManagementController extends Controller
      */
 public function index()
 {
+    
     $user = auth()->user();
 
     $roleGroups = [
@@ -379,7 +380,6 @@ public function setup(Role $role)
 
 
 
-
 public function show(Role $role)
 {
     $user = auth()->user();
@@ -427,13 +427,51 @@ public function show(Role $role)
     $roleLabel = $roleLabels[$role->slug];
     $dashboardView = $dashboardViews[$role->slug];
 
-    return view('dashboard.roles.show', compact(
-        'user',
-        'role',
-        'roleLabel',
-        'roleProfile',
-        'dashboardView'
-    ));
+    // Default Dashboard Data
+    $dashboardData = [];
+
+    // Job Seeker Dashboard Data
+    if ($role->slug === 'job-seeker') {
+
+        $applications = \App\Models\JobApplication::where(
+            'user_id',
+            $user->id
+        );
+
+        $dashboardData = [
+            'totalApplications' => (clone $applications)->count(),
+
+            'pendingApplications' => (clone $applications)
+                ->where('status', 'pending')
+                ->count(),
+
+            'selectedApplications' => (clone $applications)
+                ->where('status', 'selected')
+                ->count(),
+
+            'recentApplications' => \App\Models\JobApplication::where(
+                'user_id',
+                $user->id
+            )
+                ->with(['job.organization'])
+                ->latest('applied_at')
+                ->latest()
+                ->take(5)
+                ->get(),
+
+            'hasCv' => !empty(
+                $roleProfile->data['cv_file'] ?? null
+            ),
+        ];
+    }
+
+    return view('dashboard.roles.show', array_merge([
+        'user' => $user,
+        'role' => $role,
+        'roleLabel' => $roleLabel,
+        'roleProfile' => $roleProfile,
+        'dashboardView' => $dashboardView,
+    ], $dashboardData));
 }
 
 
