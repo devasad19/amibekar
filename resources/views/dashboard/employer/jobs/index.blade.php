@@ -298,38 +298,52 @@
 
                                     {{-- Actions --}}
    
-                            <td class="px-5 py-5">
-                                <div class="flex items-center justify-center gap-2">
 
-                                    {{-- Update / Edit --}}
-                                    <a href="{{ route('dashboard.employer.jobs.edit', $job) }}"
-                                    title="চাকরি আপডেট করুন"
-                                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold text-xs">
+{{-- Actions --}}
+<td class="px-5 py-5">
+    <div class="flex items-center justify-center gap-2">
 
-                                        ✏️
-                                        <span>আপডেট</span>
-                                    </a>
+        {{-- Applicants --}}
+        <a href="{{ route('dashboard.employer.jobs.applicants.index', ['job' => $job->id]) }}"
+           title="আবেদনকারীদের দেখুন"
+           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold text-xs">
 
-                                    {{-- Delete --}}
-                                    <form method="POST"
-                                        action="{{ route('dashboard.employer.jobs.destroy', $job) }}"
-                                        onsubmit="return confirm('আপনি কি এই চাকরির বিজ্ঞপ্তিটি মুছে ফেলতে চান?')">
+            👥
+            <span>আবেদনকারী</span>
 
-                                        @csrf
-                                        @method('DELETE')
+        </a>
 
-                                        <button type="submit"
-                                                title="মুছে ফেলুন"
-                                                class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100">
+        {{-- Update / Edit --}}
+        <a href="{{ route('dashboard.employer.jobs.edit', $job) }}"
+           title="চাকরি আপডেট করুন"
+           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold text-xs">
 
-                                            🗑️
+            ✏️
+            <span>আপডেট</span>
 
-                                        </button>
+        </a>
 
-                                    </form>
+        {{-- Delete --}}
+        <form method="POST"
+              action="{{ route('dashboard.employer.jobs.destroy', $job) }}"
+              onsubmit="return confirm('আপনি কি এই চাকরির বিজ্ঞপ্তিটি মুছে ফেলতে চান?')">
 
-                                </div>
-                            </td>
+            @csrf
+            @method('DELETE')
+
+            <button type="submit"
+                    title="মুছে ফেলুন"
+                    class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100">
+
+                🗑️
+
+            </button>
+
+        </form>
+
+    </div>
+</td>
+
 
 
                                 </tr>

@@ -5,98 +5,147 @@
 
 @section('content')
 
-<div class="max-w-7xl mx-auto space-y-6">
+@php
+    $statuses = [
+        'pending' => ['জমা হয়েছে', 'bg-amber-50 text-amber-700'],
+        'reviewed' => ['পর্যালোচনা করা হয়েছে', 'bg-blue-50 text-blue-700'],
+        'shortlisted' => ['প্রাথমিকভাবে নির্বাচিত', 'bg-emerald-50 text-emerald-700'],
+        'rejected' => ['নির্বাচিত হননি', 'bg-red-50 text-red-700'],
+        'hired' => ['নিয়োগ সম্পন্ন', 'bg-green-50 text-green-700'],
+    ];
+@endphp
+
+<div class="space-y-6">
 
     <div>
-        <h1 class="text-2xl font-bold text-gray-800">আমার আবেদনসমূহ</h1>
+        <h1 class="text-2xl font-bold text-gray-900">
+            আমার আবেদনসমূহ
+        </h1>
+
         <p class="text-sm text-gray-500 mt-1">
-            যেসব চাকরিতে আবেদন করেছেন সেগুলোর তালিকা ও অবস্থা দেখুন।
+            আপনার জমা দেওয়া চাকরির আবেদন ও বর্তমান অবস্থা দেখুন।
         </p>
     </div>
 
-    <div class="bg-white border rounded-2xl overflow-hidden">
+    @if(session('success'))
+        <div class="p-4 rounded-lg bg-emerald-50 text-emerald-700 text-sm">
+            {{ session('success') }}
+        </div>
+    @endif
 
-        <div class="overflow-x-auto">
+    @if(session('error'))
+        <div class="p-4 rounded-lg bg-red-50 text-red-700 text-sm">
+            {{ session('error') }}
+        </div>
+    @endif
 
-            <table class="w-full text-sm text-left">
+    @if($applications->count())
 
-                <thead class="bg-gray-50 text-gray-600">
-                    <tr>
-                        <th class="px-5 py-4">চাকরির পদ</th>
-                        <th class="px-5 py-4">প্রতিষ্ঠান</th>
-                        <th class="px-5 py-4">আবেদনের তারিখ</th>
-                        <th class="px-5 py-4">আবেদনের অবস্থা</th>
-                    </tr>
-                </thead>
+        <div class="space-y-4">
 
-                <tbody class="divide-y">
+            @foreach($applications as $application)
 
-                    @forelse($applications as $application)
+                @php
+                    [$statusLabel, $statusClass] = $statuses[$application->status]
+                        ?? ['অজানা', 'bg-gray-100 text-gray-700'];
+                @endphp
 
-                        @php
-                            $labels = [
-                                'pending' => 'অপেক্ষমাণ',
-                                'reviewing' => 'পর্যালোচনাধীন',
-                                'shortlisted' => 'প্রাথমিকভাবে নির্বাচিত',
-                                'selected' => 'নির্বাচিত',
-                                'rejected' => 'বাতিল',
-                            ];
+                <div class="bg-white border border-gray-200 rounded-xl p-5">
 
-                            $colors = [
-                                'pending' => 'bg-amber-50 text-amber-700',
-                                'reviewing' => 'bg-blue-50 text-blue-700',
-                                'shortlisted' => 'bg-indigo-50 text-indigo-700',
-                                'selected' => 'bg-green-50 text-green-700',
-                                'rejected' => 'bg-red-50 text-red-700',
-                            ];
-                        @endphp
+                    <div class="flex flex-col md:flex-row justify-between gap-4">
 
-                        <tr class="hover:bg-gray-50">
+                        <div>
 
-                            <td class="px-5 py-4 font-semibold text-gray-800">
-                                {{ $application->job?->title ?? 'চাকরি পাওয়া যায়নি' }}
-                            </td>
+                            <h2 class="font-bold text-gray-900 text-lg">
+                                {{ $application->job->title }}
+                            </h2>
 
-                            <td class="px-5 py-4 text-gray-600">
-                                {{ $application->job?->organization?->name ?? '—' }}
-                            </td>
+                            <p class="text-sm text-gray-500 mt-1">
+                                {{ $application->job->organization?->name }}
+                            </p>
 
-                            <td class="px-5 py-4 text-gray-600">
-                                {{ $application->applied_at?->format('d-m-Y') ?? $application->created_at?->format('d-m-Y') }}
-                            </td>
+                            <p class="text-xs text-gray-500 mt-2">
+                                আবেদন:
+                                {{ $application->applied_at?->format('d M Y, h:i A') }}
+                            </p>
 
-                            <td class="px-5 py-4">
-                                <span class="inline-flex px-3 py-1.5 rounded-full text-xs font-semibold
-                                    {{ $colors[$application->status] ?? 'bg-gray-100 text-gray-600' }}">
-                                    {{ $labels[$application->status] ?? $application->status }}
-                                </span>
-                            </td>
+                            @if($application->job->location)
+                                <p class="text-xs text-gray-500 mt-1">
+                                    {{ $application->job->location->name }}
+                                </p>
+                            @endif
 
-                        </tr>
+                        </div>
 
-                    @empty
+                        <div class="flex flex-col items-start md:items-end gap-3">
 
-                        <tr>
-                            <td colspan="4" class="px-5 py-12 text-center text-gray-500">
-                                আপনি এখনো কোনো চাকরিতে আবেদন করেননি।
-                            </td>
-                        </tr>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold {{ $statusClass }}">
+                                {{ $statusLabel }}
+                            </span>
 
-                    @endforelse
+                            <a href="{{ route('dashboard.job-seeker.applications.show', $application) }}"
+                               class="text-sm text-emerald-700 font-semibold">
+                                বিস্তারিত দেখুন →
+                            </a>
 
-                </tbody>
+                        </div>
 
-            </table>
+                    </div>
+
+                    @if($application->status === 'pending' || $application->status === 'reviewed')
+
+                        <div class="border-t mt-4 pt-4">
+
+                            <form action="{{ route('dashboard.job-seeker.applications.destroy', $application) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('আপনি কি আবেদনটি প্রত্যাহার করতে চান?')">
+
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit"
+                                        class="text-sm text-red-600 font-semibold">
+                                    আবেদন প্রত্যাহার করুন
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    @endif
+
+                </div>
+
+            @endforeach
 
         </div>
 
-        @if($applications->hasPages())
-            <div class="p-5 border-t">
-                {{ $applications->links() }}
-            </div>
-        @endif
+        <div>
+            {{ $applications->links() }}
+        </div>
 
-    </div>
+    @else
+
+        <div class="bg-white border border-gray-200 rounded-xl p-10 text-center">
+
+            <div class="text-4xl mb-4">📨</div>
+
+            <h2 class="font-bold text-gray-800">
+                এখনো কোনো আবেদন করেননি
+            </h2>
+
+            <p class="text-sm text-gray-500 mt-2">
+                আপনার পছন্দের চাকরি খুঁজে আবেদন শুরু করুন।
+            </p>
+
+            <a href="{{ route('jobs.index') }}"
+               class="inline-block mt-5 bg-emerald-600 text-white px-6 py-3 rounded-lg font-semibold">
+                চাকরি খুঁজুন
+            </a>
+
+        </div>
+
+    @endif
 
 </div>
 

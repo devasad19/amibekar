@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class WorkApplication extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'work_post_id',
         'user_id',
@@ -14,16 +17,13 @@ class WorkApplication extends Model
         'applied_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'applied_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'applied_at' => 'datetime',
+    ];
 
     public function workPost()
     {
-        return $this->belongsTo(WorkPost::class);
+        return $this->belongsTo(WorkPost::class, 'work_post_id');
     }
 
     public function user()

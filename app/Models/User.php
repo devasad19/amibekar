@@ -113,7 +113,15 @@ public function postedJobs(): HasMany
 {
     return $this->hasMany(Job::class, 'posted_by');
 }
+public function workPosts()
+{
+    return $this->hasMany(\App\Models\WorkPost::class, 'posted_by');
+}
 
+public function workApplications()
+{
+    return $this->hasMany(\App\Models\WorkApplication::class);
+}
 
 
 

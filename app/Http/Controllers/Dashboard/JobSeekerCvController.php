@@ -80,6 +80,15 @@ public function update(Request $request)
 {
     [$role, $roleProfile] = $this->getProfile();
 
+
+
+$request->session()->put(
+    'cv_active_tab',
+    $request->input('active_tab', 'personal')
+);
+
+
+
     $validated = $request->validate([
 
         // Personal Information
@@ -147,22 +156,24 @@ public function update(Request $request)
         $validated
     );
 
-// Repeater সম্পূর্ণ মুছে ফেললেও সেটি Empty Array হিসেবে Save হবে
-$repeaters = [
-    'education' => 'education_present',
-    'experiences' => 'experiences_present',
-    'certifications' => 'certifications_present',
-    'special_qualifications' => 'special_qualifications_present',
-    'trainings' => 'trainings_present',
-];
+    // Repeater সম্পূর্ণ মুছে ফেললেও সেটি Empty Array হিসেবে Save হবে
+    $repeaters = [
+        'education' => 'education_present',
+        'experiences' => 'experiences_present',
+        'certifications' => 'certifications_present',
+        'special_qualifications' => 'special_qualifications_present',
+        'trainings' => 'trainings_present',
+    ];
 
-foreach ($repeaters as $key => $marker) {
-    if ($request->boolean($marker)) {
-        $data[$key] = $validated[$key] ?? [];
+    foreach ($repeaters as $key => $marker) {
+        if ($request->boolean($marker)) {
+            $data[$key] = $validated[$key] ?? [];
+        }
     }
-}
 
+$request->session()->forget('cv_active_tab');
 
+$data['cv_status'] = $data['cv_status'] ?? 'draft';
 
     $roleProfile->update([
         'data' => $data,
@@ -176,9 +187,52 @@ foreach ($repeaters as $key => $marker) {
         ]);
     }
 
-    return redirect()
-        ->route('dashboard.job-seeker.cv-builder.index')
-        ->with('success', 'আপনার CV-এর খসড়া সংরক্ষণ করা হয়েছে।');
+        // Save CV Draft
+        $roleProfile->update([
+            'data' => $data,
+        ]);
+
+        // Auto Save হলে JSON response
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'খসড়া সংরক্ষণ হয়েছে।',
+                'saved_at' => now()->format('h:i:s A'),
+            ]);
+        }
+
+$currentTab = $request->input('active_tab', 'personal');
+
+$tabs = [
+    'personal',
+    'education',
+    'experience',
+    'skills',
+    'additional',
+    'privacy',
+];
+
+if (!in_array($currentTab, $tabs, true)) {
+    $currentTab = 'personal';
+}
+
+$request->session()->put('cv_active_tab', $currentTab);
+
+
+// Manual Save সফল হলে পরবর্তী Tab
+$currentIndex = array_search($currentTab, $tabs, true);
+
+$nextTab = $tabs[min($currentIndex + 1, count($tabs) - 1)];
+
+$request->session()->forget('cv_active_tab');
+
+return redirect()
+    ->route('dashboard.job-seeker.cv-builder.index', [
+        'tab' => $nextTab,
+    ])
+    ->with('success', 'আপনার তথ্য সফলভাবে সংরক্ষিত হয়েছে।');
+
+
 }
 
 

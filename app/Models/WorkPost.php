@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class WorkPost extends Model
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'posted_by',
@@ -28,14 +29,12 @@ class WorkPost extends Model
         'views',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'payment_amount' => 'decimal:2',
-            'work_date' => 'date',
-            'application_deadline' => 'date',
-        ];
-    }
+    protected $casts = [
+        'payment_amount' => 'decimal:2',
+        'workers_needed' => 'integer',
+        'work_date' => 'date',
+        'application_deadline' => 'date',
+    ];
 
     public function poster()
     {
@@ -59,6 +58,11 @@ class WorkPost extends Model
 
     public function applications()
     {
-        return $this->hasMany(WorkApplication::class);
+        return $this->hasMany(WorkApplication::class, 'work_post_id');
+    }
+
+    public function scopePublished($query)
+    {
+        return $query->where('status', 'published');
     }
 }

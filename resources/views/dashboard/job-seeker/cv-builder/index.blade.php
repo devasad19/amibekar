@@ -148,6 +148,17 @@
         @csrf
         @method('PUT')
 
+<input type="hidden"
+       name="active_tab"
+       id="activeTabInput"
+       value="{{ old('active_tab', request('tab', session('cv_active_tab', 'personal'))) }}">
+
+    <input type="hidden" name="education_present" value="1">
+    <input type="hidden" name="experiences_present" value="1">
+    <input type="hidden" name="certifications_present" value="1">
+    <input type="hidden" name="special_qualifications_present" value="1">
+    <input type="hidden" name="trainings_present" value="1">
+
         {{-- Auto Save Status --}}
         <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
 
@@ -1138,16 +1149,28 @@
 </template>
 
 
+
+@section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
-    // Tabs
+    /*
+    |--------------------------------------------------------------------------
+    | CV Tabs
+    |--------------------------------------------------------------------------
+    */
+
     const tabs = [...document.querySelectorAll('.cv-tab')];
     const panels = [...document.querySelectorAll('.cv-tab-panel')];
+    const activeTabInput = document.getElementById('activeTabInput');
+
+    const previousButton = document.getElementById('previousTab');
+    const nextButton = document.getElementById('nextTab');
 
     let activeTab = 0;
 
     function showTab(index) {
+
         activeTab = Math.max(0, Math.min(index, tabs.length - 1));
 
         tabs.forEach((tab, i) => {
@@ -1158,31 +1181,59 @@ document.addEventListener('DOMContentLoaded', function () {
             panel.classList.toggle('active', i === activeTab);
         });
 
-        document.getElementById('previousTab').disabled = activeTab === 0;
-        document.getElementById('nextTab').textContent =
-            activeTab === tabs.length - 1 ? 'শেষ ধাপ' : 'পরবর্তী →';
+        // সবসময় বর্তমান Tab-এর নাম Hidden Input-এ থাকবে
+        activeTabInput.value = tabs[activeTab].dataset.tab;
+
+        previousButton.disabled = activeTab === 0;
+
+        previousButton.classList.toggle(
+            'opacity-40',
+            activeTab === 0
+        );
+
+        nextButton.textContent =
+            activeTab === tabs.length - 1
+                ? 'শেষ ধাপ'
+                : 'পরবর্তী →';
     }
 
+    // Tab click
     tabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => showTab(index));
+        tab.addEventListener('click', function () {
+            showTab(index);
+        });
     });
 
-    document.getElementById('previousTab').addEventListener('click', () => {
+    // Previous
+    previousButton.addEventListener('click', function () {
         showTab(activeTab - 1);
     });
 
-    document.getElementById('nextTab').addEventListener('click', () => {
+    // Next
+    nextButton.addEventListener('click', function () {
+
         if (activeTab < tabs.length - 1) {
             showTab(activeTab + 1);
-        } else {
-            document.getElementById('cvForm').requestSubmit();
         }
+
     });
 
-    showTab(0);
+    // পেজ লোড হলে URL অথবা Old Input থেকে Tab নির্ধারণ
+const requestedTab = document.getElementById('activeTabInput')?.value || 'personal';
+
+    const requestedIndex = tabs.findIndex(
+        tab => tab.dataset.tab === requestedTab
+    );
+
+    showTab(requestedIndex >= 0 ? requestedIndex : 0);
 
 
-    // Repeater Counters
+    /*
+    |--------------------------------------------------------------------------
+    | Repeater Counters
+    |--------------------------------------------------------------------------
+    */
+
     const counters = {
         education: {{ count($educationRows) }},
         experience: {{ count($experienceRows) }},
@@ -1192,57 +1243,46 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     const repeaterConfig = {
+
         education: {
             template: 'educationTemplate',
             container: 'educationContainer',
             prefix: 'education'
         },
+
         experience: {
             template: 'experienceTemplate',
             container: 'experienceContainer',
             prefix: 'experiences'
         },
+
         certification: {
             template: 'certificationTemplate',
             container: 'certificationContainer',
             prefix: 'certifications'
         },
+
         qualification: {
             template: 'qualificationTemplate',
             container: 'qualificationContainer',
             prefix: 'special_qualifications'
         },
+
         training: {
             template: 'trainingTemplate',
             container: 'trainingContainer',
             prefix: 'trainings'
-        },
-    };
+        }
 
-    window.addCvItem = function (type) {
-        const config = repeaterConfig[type];
-        const template = document.getElementById(config.template);
-        const container = document.getElementById(config.container);
-
-        const index = counters[type]++;
-        const html = template.innerHTML.replaceAll('__INDEX__', index);
-
-        container.insertAdjacentHTML('beforeend', html);
-
-        scheduleAutoSave();
-    };
-
-    window.removeCvItem = function (button) {
-        const item = button.closest('.cv-repeater');
-
-        if (!item) return;
-
-        item.remove();
-        scheduleAutoSave();
     };
 
 
-    // Draft Auto Save
+    /*
+    |--------------------------------------------------------------------------
+    | Auto Save Elements
+    |--------------------------------------------------------------------------
+    */
+
     const form = document.getElementById('cvForm');
     const status = document.getElementById('saveStatus');
     const indicator = document.getElementById('saveIndicator');
@@ -1251,13 +1291,75 @@ document.addEventListener('DOMContentLoaded', function () {
     let saving = false;
     let pendingSave = false;
 
+
     function setSaveStatus(message, color) {
+
         status.textContent = message;
 
-        indicator.className = 'w-2.5 h-2.5 rounded-full ' + color;
+        indicator.className =
+            'w-2.5 h-2.5 rounded-full ' + color;
+
     }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Add Repeater Item
+    |--------------------------------------------------------------------------
+    */
+
+    window.addCvItem = function (type) {
+
+        const config = repeaterConfig[type];
+
+        if (!config) return;
+
+        const template = document.getElementById(config.template);
+        const container = document.getElementById(config.container);
+
+        if (!template || !container) return;
+
+        const index = counters[type]++;
+
+        const html = template.innerHTML.replaceAll(
+            '__INDEX__',
+            index
+        );
+
+        container.insertAdjacentHTML('beforeend', html);
+
+        scheduleAutoSave();
+
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Remove Repeater Item
+    |--------------------------------------------------------------------------
+    */
+
+    window.removeCvItem = function (button) {
+
+        const item = button.closest('.cv-repeater');
+
+        if (!item) return;
+
+        item.remove();
+
+        scheduleAutoSave();
+
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Auto Save Request
+    |--------------------------------------------------------------------------
+    */
+
     async function saveDraft() {
+
         if (saving) {
             pendingSave = true;
             return;
@@ -1266,30 +1368,61 @@ document.addEventListener('DOMContentLoaded', function () {
         saving = true;
         pendingSave = false;
 
-        setSaveStatus('Draft সংরক্ষণ হচ্ছে...', 'bg-amber-500');
+        setSaveStatus(
+            'Draft সংরক্ষণ হচ্ছে...',
+            'bg-amber-500'
+        );
 
         try {
+
             const formData = new FormData(form);
 
+            // Auto Save-এ বর্তমান Tab-ই পাঠানো হবে
+            formData.set(
+                'active_tab',
+                activeTabInput.value
+            );
+
             const response = await fetch(form.action, {
+
                 method: 'POST',
+
                 headers: {
                     'Accept': 'application/json',
                     'X-Requested-With': 'XMLHttpRequest',
                 },
+
                 body: formData,
+
                 credentials: 'same-origin',
+
             });
 
             const result = await response.json();
 
             if (!response.ok) {
+
                 if (response.status === 422) {
-                    setSaveStatus('কিছু তথ্য যাচাই করা প্রয়োজন।', 'bg-red-500');
+
+                    setSaveStatus(
+                        'কিছু তথ্য যাচাই করা প্রয়োজন।',
+                        'bg-red-500'
+                    );
+
                 } else if (response.status === 419) {
-                    setSaveStatus('Session শেষ হয়েছে। পেজ Refresh করুন।', 'bg-red-500');
+
+                    setSaveStatus(
+                        'Session শেষ হয়েছে। পেজ Refresh করুন।',
+                        'bg-red-500'
+                    );
+
                 } else {
-                    setSaveStatus('Draft সংরক্ষণ করা যায়নি।', 'bg-red-500');
+
+                    setSaveStatus(
+                        'Draft সংরক্ষণ করা যায়নি।',
+                        'bg-red-500'
+                    );
+
                 }
 
                 return;
@@ -1301,44 +1434,111 @@ document.addEventListener('DOMContentLoaded', function () {
             );
 
         } catch (error) {
-            setSaveStatus('ইন্টারনেট সংযোগ পরীক্ষা করুন।', 'bg-red-500');
+
+            console.error('CV Auto Save Error:', error);
+
+            setSaveStatus(
+                'ইন্টারনেট সংযোগ পরীক্ষা করুন।',
+                'bg-red-500'
+            );
+
         } finally {
+
             saving = false;
 
             if (pendingSave) {
                 pendingSave = false;
                 scheduleAutoSave();
             }
+
         }
+
     }
 
-window.scheduleAutoSave = function () {
-    clearTimeout(saveTimer);
 
-    setSaveStatus(
-        'পরিবর্তন করা হয়েছে · সংরক্ষণের অপেক্ষায়...',
-        'bg-amber-500'
-    );
+    /*
+    |--------------------------------------------------------------------------
+    | Schedule Auto Save
+    |--------------------------------------------------------------------------
+    */
 
-    saveTimer = setTimeout(() => {
+    window.scheduleAutoSave = function () {
+
+        clearTimeout(saveTimer);
+
+        setSaveStatus(
+            'পরিবর্তন করা হয়েছে · সংরক্ষণের অপেক্ষায়...',
+            'bg-amber-500'
+        );
+
+        saveTimer = setTimeout(function () {
+
+            saveTimer = null;
+
+            saveDraft();
+
+        }, 1200);
+
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Form Change Events
+    |--------------------------------------------------------------------------
+    */
+
+    form.addEventListener('input', function () {
+        scheduleAutoSave();
+    });
+
+    form.addEventListener('change', function () {
+        scheduleAutoSave();
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Manual Save
+    |--------------------------------------------------------------------------
+    */
+
+    form.addEventListener('submit', function () {
+
+        // Manual Save-এর আগে অপেক্ষমাণ Auto Save বাতিল
+        clearTimeout(saveTimer);
+
         saveTimer = null;
-        saveDraft();
-    }, 1200);
-};
 
-    form.addEventListener('input', scheduleAutoSave);
-    form.addEventListener('change', scheduleAutoSave);
+        // এখানে activeTabInput পরিবর্তন করা যাবে না।
+        // Controller বর্তমান Tab থেকে পরবর্তী Tab নির্ধারণ করবে।
 
-    // Page close হওয়ার আগে চলমান Save শেষ হওয়ার সুযোগ
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Prevent accidental close during saving
+    |--------------------------------------------------------------------------
+    */
+
     window.addEventListener('beforeunload', function (event) {
+
         if (saving || saveTimer) {
+
             clearTimeout(saveTimer);
+
             event.preventDefault();
+
             event.returnValue = '';
+
         }
+
     });
 
 });
 </script>
+@endsection
+
 
 @endsection
