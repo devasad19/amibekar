@@ -19,6 +19,19 @@ use App\Http\Controllers\EmployerJobApplicationController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\LocalWorkController;
 use App\Http\Controllers\LocalWorkApplicationController;
+use App\Http\Controllers\TrainerDashboardController;
+use App\Http\Controllers\TrainerCourseController;
+use App\Http\Controllers\TrainerStudentController;
+use App\Http\Controllers\TrainerPaymentSettingController;
+use App\Http\Controllers\Dashboard\Learner\LearnerDashboardController;
+use App\Http\Controllers\Dashboard\Learner\LearnerCourseController;
+use App\Http\Controllers\Dashboard\Learner\LearnerLearningController;
+use App\Http\Controllers\Dashboard\Trainer\TrainerPaymentController;
+use App\Http\Controllers\Dashboard\EntrepreneurDashboardController;
+use App\Http\Controllers\Dashboard\EntrepreneurProductController;
+use App\Http\Controllers\Dashboard\EntrepreneurBusinessProfileController;
+use App\Http\Controllers\Dashboard\EntrepreneurBusinessOpportunityController;
+
 
 
 
@@ -396,6 +409,240 @@ Route::middleware(['auth', 'active.role:worker'])
 
 
 
+Route::middleware(['active.role:trainer'])
+    ->prefix('trainer')
+    ->name('trainer.')
+    ->group(function () {
+
+        // Trainer Dashboard
+        Route::get('/', [TrainerDashboardController::class, 'index'])
+            ->name('index');
+
+        // Course Management
+        Route::prefix('courses')->name('courses.')->group(function () {
+
+            Route::get('/', [TrainerCourseController::class, 'index'])
+                ->name('index');
+
+            Route::get('/create', [TrainerCourseController::class, 'create'])
+                ->name('create');
+
+            Route::post('/', [TrainerCourseController::class, 'store'])
+                ->name('store');
+
+            Route::get('/{course}/edit', [TrainerCourseController::class, 'edit'])
+                ->name('edit');
+
+            Route::put('/{course}', [TrainerCourseController::class, 'update'])
+                ->name('update');
+
+            Route::delete('/{course}', [TrainerCourseController::class, 'destroy'])
+                ->name('destroy');
+        });
+
+        // Student Management
+        Route::get('/students', [TrainerStudentController::class, 'index'])
+            ->name('students.index');
+
+        Route::get('/students/{enrollment}', [TrainerStudentController::class, 'show'])
+            ->name('students.show');
+
+        Route::patch('/students/{enrollment}/status', [TrainerStudentController::class, 'updateStatus'])
+            ->name('students.status');
+
+
+Route::get('/payment-settings', [
+    TrainerPaymentSettingController::class,
+    'edit'
+])->name('payment-settings.edit');
+
+Route::put('/payment-settings', [
+    TrainerPaymentSettingController::class,
+    'update'
+])->name('payment-settings.update');
+
+Route::prefix('payments')->name('payments.')->group(function () {
+    Route::get('/', [TrainerPaymentController::class, 'index'])
+        ->name('index');
+
+    Route::patch('/{payment}/approve', [TrainerPaymentController::class, 'approve'])
+        ->name('approve');
+
+    Route::patch('/{payment}/reject', [TrainerPaymentController::class, 'reject'])
+        ->name('reject');
+});
+
+
+
+
+    });
+
+
+
+
+Route::middleware(['active.role:learner'])
+    ->prefix('learner')
+    ->name('learner.')
+    ->group(function () {
+
+        // Learner Dashboard
+        Route::get('/', [LearnerDashboardController::class, 'index'])
+            ->name('index');
+
+        // Available Courses
+        Route::get('/courses', [LearnerCourseController::class, 'index'])
+            ->name('courses.index');
+
+        Route::get('/courses/{course}', [LearnerCourseController::class, 'show'])
+            ->name('courses.show');
+
+        Route::post('/courses/{course}/enroll', [LearnerCourseController::class, 'enroll'])
+            ->name('courses.enroll');
+
+        // My Learning
+        Route::get('/my-learning', [LearnerLearningController::class, 'index'])
+            ->name('learning.index');
+
+        Route::get('/my-learning/{course}', [LearnerLearningController::class, 'show'])
+            ->name('learning.show');
+
+        Route::patch(
+    '/my-learning/{course}/lessons/{lesson}/complete',
+    [LearnerLearningController::class, 'completeLesson']
+)->name('learning.lessons.complete');
+
+        // Certificates
+        Route::get('/certificates', [LearnerLearningController::class, 'certificates'])
+            ->name('certificates.index');
+
+
+        Route::post(
+            '/courses/{course}/payment',
+            [LearnerCourseController::class, 'submitPayment']
+        )->name('courses.payment.store');
+
+
+
+    });
+
+
+/*
+|--------------------------------------------------------------------------
+| Entrepreneur Dashboard
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['active.role:entrepreneur'])
+    ->prefix('entrepreneur')
+    ->name('entrepreneur.')
+    ->group(function () {
+
+        Route::get('/business-profile', [
+            EntrepreneurBusinessProfileController::class,
+            'edit'
+        ])->name('business-profile.edit');
+
+
+        Route::put('/business-profile', [
+            EntrepreneurBusinessProfileController::class,
+            'update'
+        ])->name('business-profile.update');
+
+
+
+            // Products & Services
+            Route::prefix('products')->name('products.')->group(function () {
+
+                Route::get('/', [
+                    EntrepreneurProductController::class,
+                    'index'
+                ])->name('index');
+
+                Route::get('/create', [
+                    EntrepreneurProductController::class,
+                    'create'
+                ])->name('create');
+
+                Route::post('/', [
+                    EntrepreneurProductController::class,
+                    'store'
+                ])->name('store');
+
+                Route::get('/{product}/edit', [
+                    EntrepreneurProductController::class,
+                    'edit'
+                ])->name('edit');
+
+                Route::put('/{product}', [
+                    EntrepreneurProductController::class,
+                    'update'
+                ])->name('update');
+
+                Route::patch('/{product}/status', [
+                    EntrepreneurProductController::class,
+                    'updateStatus'
+                ])->name('status');
+
+                Route::delete('/{product}', [
+                    EntrepreneurProductController::class,
+                    'destroy'
+                ])->name('destroy');
+
+            });
+
+
+
+    
+
+            Route::prefix('opportunities')
+                ->name('opportunities.')
+                ->group(function () {
+
+                    Route::get('/', [
+                        EntrepreneurBusinessOpportunityController::class,
+                        'index'
+                    ])->name('index');
+
+                    Route::get('/create', [
+                        EntrepreneurBusinessOpportunityController::class,
+                        'create'
+                    ])->name('create');
+
+                    Route::post('/', [
+                        EntrepreneurBusinessOpportunityController::class,
+                        'store'
+                    ])->name('store');
+
+                    Route::get('/{businessPost}/edit', [
+                        EntrepreneurBusinessOpportunityController::class,
+                        'edit'
+                    ])->name('edit');
+
+                    Route::put('/{businessPost}', [
+                        EntrepreneurBusinessOpportunityController::class,
+                        'update'
+                    ])->name('update');
+
+                    Route::patch('/{businessPost}/status', [
+                        EntrepreneurBusinessOpportunityController::class,
+                        'updateStatus'
+                    ])->name('status');
+
+                    Route::delete('/{businessPost}', [
+                        EntrepreneurBusinessOpportunityController::class,
+                        'destroy'
+                    ])->name('destroy');
+                });
+       
+
+
+
+
+
+
+
+
+    });
 
         /*
         |--------------------------------------------------------------------------

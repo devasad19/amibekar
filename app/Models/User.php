@@ -122,6 +122,45 @@ public function workApplications()
 {
     return $this->hasMany(\App\Models\WorkApplication::class);
 }
+public function trainerCourses()
+{
+    return $this->hasMany(\App\Models\Course::class, 'trainer_id');
+}
+
+public function courseEnrollments()
+{
+    return $this->hasMany(\App\Models\CourseEnrollment::class);
+}
+
+public function coursePayments()
+{
+    return $this->hasMany(CoursePayment::class);
+}
+
+public function trainerPaymentMethods()
+{
+    return $this->hasMany(TrainerPaymentMethod::class);
+}
+
+public function lessonProgress()
+{
+    return $this->hasMany(CourseLessonProgress::class, 'user_id');
+}
+public function entrepreneurProducts()
+{
+    return $this->hasMany(Product::class);
+}
+
+public function businessPosts()
+{
+    return $this->hasMany(BusinessPost::class);
+}
+
+public function businessApplications()
+{
+    return $this->hasMany(BusinessApplication::class);
+}
+
 
 
 

@@ -199,21 +199,27 @@
                 <div class="px-4 text-xs font-bold text-gray-400">
                     ব্যবসা ব্যবস্থাপনা
                 </div>
+<a href="{{ route('dashboard.roles.show', ['role' => 'entrepreneur']) }}"
+   class="sidebar-link {{ request()->routeIs('dashboard.roles.show') && request()->route('role')?->slug === 'entrepreneur' ? 'sidebar-active' : '' }}">
+    🏠 ড্যাশবোর্ড
+</a>
+
 
                 <a href="{{ route('dashboard.roles.setup', ['role' => 'entrepreneur']) }}"
                    class="sidebar-link {{ request()->routeIs('dashboard.roles.setup') && request()->route('role')?->slug === 'entrepreneur' ? 'sidebar-active' : '' }}">
                     🏪 ব্যবসার প্রোফাইল
                 </a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'my-products']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'my-products' ? 'sidebar-active' : '' }}">
-                    📦 আমার পণ্য ও সেবা
-                </a>
+<a href="{{ route('dashboard.entrepreneur.products.index') }}"
+   class="sidebar-link {{ request()->routeIs('dashboard.entrepreneur.products.*') ? 'sidebar-active' : '' }}">
+    📦 আমার পণ্য ও সেবা
+</a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'business-opportunities']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'business-opportunities' ? 'sidebar-active' : '' }}">
-                    💡 ব্যবসার সুযোগ
-                </a>
+<a href="{{ route('dashboard.entrepreneur.opportunities.index') }}"
+   class="sidebar-link {{ request()->routeIs('dashboard.entrepreneur.opportunities.*') ? 'sidebar-active' : '' }}">
+    <span>💡</span>
+    <span>ব্যবসার সুযোগ</span>
+</a>
 
                 <a href="{{ route('dashboard.modules.show', ['module' => 'business-partnerships']) }}"
                    class="sidebar-link {{ request()->route('module') === 'business-partnerships' ? 'sidebar-active' : '' }}">
@@ -264,33 +270,33 @@
 
         @elseif($roleSlug === 'learner')
 
-            <div class="space-y-2">
+<div class="space-y-2">
 
-                <div class="px-4 text-xs font-bold text-gray-400">
-                    শিক্ষা ব্যবস্থাপনা
-                </div>
+    <div class="px-4 text-xs font-bold text-gray-400">
+        শিক্ষা ব্যবস্থাপনা
+    </div>
 
-                <a href="{{ route('dashboard.roles.setup', ['role' => 'learner']) }}"
-                   class="sidebar-link {{ request()->routeIs('dashboard.roles.setup') && request()->route('role')?->slug === 'learner' ? 'sidebar-active' : '' }}">
-                    👤 শিক্ষার্থীর প্রোফাইল
-                </a>
+    <a href="{{ route('dashboard.roles.setup', ['role' => 'learner']) }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.roles.setup') && request()->route('role')?->slug === 'learner' ? 'sidebar-active' : '' }}">
+        👤 শিক্ষার্থীর প্রোফাইল
+    </a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'available-courses']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'available-courses' ? 'sidebar-active' : '' }}">
-                    📚 কোর্স খুঁজুন
-                </a>
+    <a href="{{ route('dashboard.learner.courses.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.learner.courses.*') ? 'sidebar-active' : '' }}">
+        📚 কোর্স খুঁজুন
+    </a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'my-learning']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'my-learning' ? 'sidebar-active' : '' }}">
-                    🎓 আমার শেখা
-                </a>
+    <a href="{{ route('dashboard.learner.learning.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.learner.learning.*') ? 'sidebar-active' : '' }}">
+        🎓 আমার শেখা
+    </a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'certificates']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'certificates' ? 'sidebar-active' : '' }}">
-                    📜 সার্টিফিকেট
-                </a>
+    <a href="{{ route('dashboard.learner.certificates.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.learner.certificates.*') ? 'sidebar-active' : '' }}">
+        📜 সার্টিফিকেট
+    </a>
 
-            </div>
+</div>
 
 
         {{-- ================================================= --}}
@@ -299,33 +305,43 @@
 
         @elseif($roleSlug === 'trainer')
 
-            <div class="space-y-2">
+<div class="space-y-2">
 
-                <div class="px-4 text-xs font-bold text-gray-400">
-                    প্রশিক্ষণ ব্যবস্থাপনা
-                </div>
+    <div class="px-4 text-xs font-bold text-gray-400">
+        প্রশিক্ষণ ব্যবস্থাপনা
+    </div>
 
-                <a href="{{ route('dashboard.roles.setup', ['role' => 'trainer']) }}"
-                   class="sidebar-link {{ request()->routeIs('dashboard.roles.setup') && request()->route('role')?->slug === 'trainer' ? 'sidebar-active' : '' }}">
-                    👤 প্রশিক্ষকের প্রোফাইল
-                </a>
+    <a href="{{ route('dashboard.roles.setup', ['role' => 'trainer']) }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.roles.setup') && request()->route('role')?->slug === 'trainer' ? 'sidebar-active' : '' }}">
+        👤 প্রশিক্ষকের প্রোফাইল
+    </a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'my-courses']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'my-courses' ? 'sidebar-active' : '' }}">
-                    📚 আমার কোর্স
-                </a>
+    <a href="{{ route('dashboard.trainer.courses.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.trainer.courses.index', 'dashboard.trainer.courses.edit') ? 'sidebar-active' : '' }}">
+        📚 আমার কোর্স
+    </a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'create-course']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'create-course' ? 'sidebar-active' : '' }}">
-                    ➕ নতুন কোর্স তৈরি
-                </a>
+    <a href="{{ route('dashboard.trainer.courses.create') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.trainer.courses.create') ? 'sidebar-active' : '' }}">
+        ➕ নতুন কোর্স তৈরি
+    </a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'my-students']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'my-students' ? 'sidebar-active' : '' }}">
-                    👥 আমার শিক্ষার্থীরা
-                </a>
+    <a href="{{ route('dashboard.trainer.students.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.trainer.students.*') ? 'sidebar-active' : '' }}">
+        👥 আমার শিক্ষার্থীরা
+    </a>
+<a href="{{ route('dashboard.trainer.payments.index') }}"
+   class="sidebar-link {{ request()->routeIs('dashboard.trainer.payments.*') ? 'sidebar-active' : '' }}">
+    <span>💳</span>
+    <span>পেমেন্ট যাচাই</span>
+</a>
 
-            </div>
+<a href="{{ route('dashboard.trainer.payment-settings.edit') }}"
+   class="sidebar-link {{ request()->routeIs('dashboard.trainer.payment-settings.*') ? 'sidebar-active' : '' }}">
+    <span>💳</span>
+    <span>পেমেন্ট সেটিংস</span>
+</a>
+</div>
 
         @endif
 

@@ -11,8 +11,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             // RoleSeeder::class,
             // RoleModuleSeeder::class,
-                JobCategorySeeder::class,
-    LocationSeeder::class,
+              //  JobCategorySeeder::class,
+                //LocationSeeder::class,
+                 TrainingCategorySeeder::class,
         ]);
 
     }
