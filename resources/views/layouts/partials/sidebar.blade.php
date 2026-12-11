@@ -13,6 +13,75 @@
         </p>
     </div>
 
+
+
+
+
+ {{-- All Available Roles --}}
+<div class="p-4 border-b border-gray-100">
+
+    <a href="{{ route('dashboard.roles.index') }}"
+       class="group flex items-center gap-3 p-3 rounded-xl border transition-all duration-200
+       {{ request()->routeIs('dashboard.roles.index')
+            ? 'bg-emerald-50 border-emerald-300 text-emerald-700 shadow-sm'
+            : 'bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-100 text-gray-700 hover:border-emerald-300 hover:shadow-sm' }}">
+
+        {{-- Icon --}}
+        <div class="flex items-center justify-center w-11 h-11 rounded-xl
+            {{ request()->routeIs('dashboard.roles.index')
+                ? 'bg-emerald-600 text-white'
+                : 'bg-white text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white' }}
+            transition-all duration-200">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 class="w-6 h-6"
+                 fill="none"
+                 viewBox="0 0 24 24"
+                 stroke="currentColor"
+                 stroke-width="1.8">
+                <path stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M12 7a4 4 0 11-8 0 4 4 0 018 0zm8 4a4 4 0 10-3-6.87" />
+            </svg>
+        </div>
+
+        {{-- Text --}}
+        <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+                <span class="text-sm font-bold">
+                    সকল প্রোফাইল
+                </span>
+
+              
+            </div>
+
+            <p class="text-xs mt-1
+                {{ request()->routeIs('dashboard.roles.index')
+                    ? 'text-emerald-600'
+                    : 'text-gray-500' }}">
+                সব ভূমিকা দেখুন ও যুক্ত করুন
+            </p>
+        </div>
+
+        {{-- Arrow --}}
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="w-4 h-4 flex-shrink-0 transition-transform group-hover:translate-x-1"
+             fill="none"
+             viewBox="0 0 24 24"
+             stroke="currentColor"
+             stroke-width="2">
+            <path stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9 5l7 7-7 7" />
+        </svg>
+
+    </a>
+
+</div>
+
+
+
+
     {{-- Role Switcher --}}
     <div class="p-4 border-b border-gray-100">
 
@@ -221,10 +290,19 @@
     <span>ব্যবসার সুযোগ</span>
 </a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'business-partnerships']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'business-partnerships' ? 'sidebar-active' : '' }}">
-                    🤝 ব্যবসায়িক সহযোগিতা
-                </a>
+<a href="{{ route('dashboard.entrepreneur.partnerships.index') }}"
+   class="sidebar-link {{ request()->routeIs('dashboard.entrepreneur.partnerships.*') ? 'sidebar-active' : '' }}">
+    <span>🤝</span>
+    <span>ব্যবসায়িক সহযোগিতা</span>
+</a>
+
+
+{{-- আমার আবেদন --}}
+<a href="{{ route('dashboard.entrepreneur.my-applications.index') }}"
+   class="sidebar-link {{ request()->routeIs('dashboard.entrepreneur.my-applications.*') ? 'sidebar-active' : '' }}">
+    <span>📨</span>
+    <span>আমার আবেদন</span>
+</a>
 
             </div>
 
@@ -234,34 +312,92 @@
         {{-- ================================================= --}}
 
         @elseif($roleSlug === 'investor')
+ 
+<div class="space-y-2">
 
-            <div class="space-y-2">
+    <div class="px-4 text-xs font-bold text-gray-400">
+        বিনিয়োগ ব্যবস্থাপনা
+    </div>
 
-                <div class="px-4 text-xs font-bold text-gray-400">
-                    বিনিয়োগ ব্যবস্থাপনা
-                </div>
+    {{-- Investor Profile --}}
+    <a href="{{ route('dashboard.roles.setup', ['role' => 'investor']) }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.roles.setup') && request()->route('role')?->slug === 'investor' ? 'sidebar-active' : '' }}">
+        👤 বিনিয়োগকারীর প্রোফাইল
+    </a>
 
-                <a href="{{ route('dashboard.roles.setup', ['role' => 'investor']) }}"
-                   class="sidebar-link {{ request()->routeIs('dashboard.roles.setup') && request()->route('role')?->slug === 'investor' ? 'sidebar-active' : '' }}">
-                    👤 বিনিয়োগকারীর প্রোফাইল
-                </a>
+    {{-- Publish Investment Offer --}}
+    <a href="{{ route('dashboard.investor.investment-offers.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.investor.investment-offers.*') ? 'sidebar-active' : '' }}">
+        📢 বিনিয়োগের প্রস্তাব প্রকাশ
+    </a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'investment-opportunities']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'investment-opportunities' ? 'sidebar-active' : '' }}">
-                    📈 বিনিয়োগের সুযোগ
-                </a>
+    {{-- Received Proposals --}}
+    <a href="{{ route('dashboard.investor.received-investment-proposals.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.investor.received-investment-proposals.*') ? 'sidebar-active' : '' }}">
+        📥 বিনিয়োগ প্রত্যাশীদের প্রস্তাবসমূহ
+    </a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'investment-proposals']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'investment-proposals' ? 'sidebar-active' : '' }}">
-                    📑 প্রস্তাবসমূহ
-                </a>
+    {{-- My Offers --}}
+    <a href="{{ route('dashboard.investor.my-investment-offers.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.investor.my-investment-offers.*') ? 'sidebar-active' : '' }}">
+        📤 আমার বিনিয়োগ অফার
+    </a>
 
-                <a href="{{ route('dashboard.modules.show', ['module' => 'investment-partnerships']) }}"
-                   class="sidebar-link {{ request()->route('module') === 'investment-partnerships' ? 'sidebar-active' : '' }}">
-                    🤝 পার্টনারশিপ
-                </a>
+</div>
 
-            </div>
+
+
+
+
+        {{-- ================================================= --}}
+        {{-- seeking-investment --}}
+        {{-- ================================================= --}}
+
+        @elseif($roleSlug === 'seeking-investment')
+
+
+<div class="space-y-2">
+
+    <div class="px-4 text-xs font-bold text-gray-400">
+        বিনিয়োগ অনুসন্ধান ও ব্যবস্থাপনা
+    </div>
+
+    <a href="{{ route('dashboard.roles.setup', ['role' => 'seeking-investment']) }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.roles.setup') && request()->route('role')?->slug === 'seeking-investment' ? 'sidebar-active' : '' }}">
+        👤 বিনিয়োগ প্রত্যাশীর প্রোফাইল
+    </a>
+
+    <a href="{{ route('dashboard.modules.show', ['module' => 'find-investors']) }}"
+       class="sidebar-link">
+        🔍 বিনিয়োগকারী খুঁজুন
+    </a>
+
+    <a href="{{ route('dashboard.modules.show', ['module' => 'investment-requests']) }}"
+       class="sidebar-link">
+        📢 বিনিয়োগের আবেদন প্রকাশ
+    </a>
+
+    <a href="{{ route('dashboard.modules.show', ['module' => 'received-investment-proposals']) }}"
+       class="sidebar-link">
+        📑 প্রাপ্ত বিনিয়োগ প্রস্তাব
+    </a>
+
+    <a href="{{ route('dashboard.modules.show', ['module' => 'seeking-investment-partnerships']) }}"
+       class="sidebar-link">
+        🤝 পার্টনারশিপ
+    </a>
+
+    <a href="{{ route('dashboard.modules.show', ['module' => 'seeking-investment-applications']) }}"
+       class="sidebar-link">
+        📨 আমার আবেদন
+    </a>
+
+    <a href="{{ route('dashboard.modules.show', ['module' => 'investment-request-activities']) }}"
+       class="sidebar-link">
+        📜 কার্যক্রম
+    </a>
+
+</div>
 
 
         {{-- ================================================= --}}

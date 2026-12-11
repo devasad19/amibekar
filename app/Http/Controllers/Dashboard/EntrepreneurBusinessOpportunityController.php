@@ -181,7 +181,10 @@ class EntrepreneurBusinessOpportunityController extends Controller
             'short_description' => ['nullable', 'string', 'max:500'],
             'description' => ['required', 'string', 'max:20000'],
             'location' => ['nullable', 'string', 'max:255'],
-
+'contact_name' => ['nullable', 'string', 'max:150'],
+'contact_phone' => ['nullable', 'string', 'max:30'],
+'contact_whatsapp' => ['nullable', 'string', 'max:30'],
+'contact_email' => ['nullable', 'email', 'max:150'],
             'investment_min' => ['nullable', 'numeric', 'min:0'],
             'investment_max' => ['nullable', 'numeric', 'gte:investment_min'],
 

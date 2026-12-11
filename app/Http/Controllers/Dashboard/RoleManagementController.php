@@ -17,9 +17,8 @@ class RoleManagementController extends Controller
     /**
      * সব Role দেখাবে
      */
-public function index()
+ public function index()
 {
-    
     $user = auth()->user();
 
     $roleGroups = [
@@ -83,13 +82,18 @@ public function index()
         ],
         [
             'title' => 'অর্থায়ন, বিনিয়োগ ও পার্টনারশিপ',
-            'description' => 'বিনিয়োগ, অংশীদারিত্ব ও অর্থায়নের সুযোগ খুঁজুন।',
+            'description' => 'বিনিয়োগ করুন অথবা নিজের উদ্যোগের জন্য বিনিয়োগ খুঁজুন।',
             'icon' => 'hand-coins',
             'roles' => [
                 'investor' => [
                     'label' => 'বিনিয়োগকারী',
-                    'description' => 'বিনিয়োগের ক্ষেত্র, বাজেট ও অংশীদারিত্বের আগ্রহ জানান।',
+                    'description' => 'বিনিয়োগের ক্ষেত্র, বাজেট ও শর্ত অনুযায়ী ব্যবসা খুঁজুন।',
                     'icon' => 'chart-no-axes-combined',
+                ],
+                'seeking-investment' => [
+                    'label' => 'বিনিয়োগ খুঁজছি',
+                    'description' => 'নিজের ব্যবসা শুরু বা সম্প্রসারণের জন্য বিনিয়োগকারী খুঁজুন।',
+                    'icon' => 'hand-coins',
                 ],
             ],
         ],
@@ -124,11 +128,14 @@ public function index()
                 ? $activeRoles->has($role->id)
                 : false;
         }
+
+        unset($item);
     }
+
+    unset($group);
 
     return view('dashboard.roles.index', compact('roleGroups'));
 }
-
  
 public function setup(Role $role)
 {
@@ -145,6 +152,7 @@ public function setup(Role $role)
         'investor' => 'dashboard.roles.profiles.investor',
         'learner' => 'dashboard.roles.profiles.learner',
         'trainer' => 'dashboard.roles.profiles.trainer',
+        'seeking-investment' => 'dashboard.roles.profiles.seeking-investment',
     ];
 
     $roleLabels = [
@@ -155,6 +163,7 @@ public function setup(Role $role)
         'investor' => 'বিনিয়োগকারী',
         'learner' => 'শিক্ষার্থী',
         'trainer' => 'প্রশিক্ষক',
+        'seeking-investment' => 'বিনিয়োগ প্রত্যাশী',
     ];
 
     abort_unless(isset($views[$role->slug]), 404);
@@ -288,6 +297,19 @@ public function setup(Role $role)
                 'certificate_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             ],
 
+            'seeking-investment' => [
+                'business_stage' => 'required|string|max:100',
+                'investment_sectors' => 'required|string|max:2000',
+                'investment_model' => 'required|string|max:150',
+                'preferred_location' => 'nullable|string|max:255',
+                'business_experience' => 'nullable|string|max:2000',
+                'funding_purpose' => 'required|string|max:2000',
+                'profile_description' => 'required|string|max:3000',
+                'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            ],
+
+
+
             default => abort(404),
         };
 
@@ -303,6 +325,7 @@ public function setup(Role $role)
             'investor' => ['profile_photo'],
             'learner' => [],
             'trainer' => ['trainer_photo', 'certificate_file'],
+            'seeking-investment' => ['profile_photo'],
         ];
 
         DB::transaction(function () use (
@@ -373,8 +396,7 @@ public function setup(Role $role)
 
         return redirect()
             ->route('dashboard.roles.show', ['role' => $role->slug])
-            ->with('success', 'প্রতিষ্ঠানের প্রোফাইল সফলভাবে সংরক্ষণ হয়েছে।');
-        
+            ->with('success', 'আপনার প্রোফাইল সফলভাবে সংরক্ষণ হয়েছে।');
 
     }
 
@@ -422,6 +444,7 @@ public function show(Role $role)
         'investor' => 'বিনিয়োগকারী',
         'learner' => 'শিক্ষার্থী',
         'trainer' => 'প্রশিক্ষক',
+        'seeking-investment' => 'বিনিয়োগ প্রত্যাশী',
     ];
 
     $roleLabel = $roleLabels[$role->slug];

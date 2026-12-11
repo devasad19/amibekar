@@ -13,7 +13,8 @@ class DatabaseSeeder extends Seeder
             // RoleModuleSeeder::class,
               //  JobCategorySeeder::class,
                 //LocationSeeder::class,
-                 TrainingCategorySeeder::class,
+                // TrainingCategorySeeder::class,
+                InvestmentSectorSeeder::class,
         ]);
 
     }

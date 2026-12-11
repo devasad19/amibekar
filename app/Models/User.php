@@ -161,6 +161,36 @@ public function businessApplications()
     return $this->hasMany(BusinessApplication::class);
 }
 
+// বিনিয়োগকারীর প্রকাশিত অফার
+public function investmentOffers(): HasMany
+{
+    return $this->hasMany(InvestmentOffer::class);
+}
+
+// বিনিয়োগ প্রত্যাশীর প্রকাশিত আবেদন
+public function investmentRequests(): HasMany
+{
+    return $this->hasMany(InvestmentRequest::class);
+}
+
+// ব্যবহারকারীর পাঠানো প্রস্তাব
+public function sentInvestmentProposals(): HasMany
+{
+    return $this->hasMany(
+        InvestmentProposal::class,
+        'sender_user_id'
+    );
+}
+
+// ব্যবহারকারীর কাছে আসা প্রস্তাব
+public function receivedInvestmentProposals(): HasMany
+{
+    return $this->hasMany(
+        InvestmentProposal::class,
+        'receiver_user_id'
+    );
+}
+
 
 
 

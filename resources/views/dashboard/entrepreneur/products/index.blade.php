@@ -174,7 +174,7 @@
 
                         @if($product->image)
                             <img
-                                src="{{ asset('storage/' . $product->image) }}"
+                                src="{{ asset('storage/app/public/' . $product->image) }}"
                                 alt="{{ $product->name }}"
                                 class="w-24 h-24 rounded-xl object-cover border"
                             >

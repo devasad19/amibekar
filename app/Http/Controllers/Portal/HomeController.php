@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Job;
 use App\Models\WorkPost;
+use App\Models\BusinessPost;
 
 class HomeController extends Controller
 {
@@ -43,11 +44,43 @@ class HomeController extends Controller
             ->take(8)
             ->get();
 
+
+// সর্বশেষ ব্যবসার সুযোগ
+$latestOpportunities = BusinessPost::with(['category', 'user'])
+    ->withCount('applications')
+    ->where('post_type', 'opportunity')
+    ->where('status', 'published')
+    ->where(function ($q) {
+        $q->whereNull('application_deadline')
+          ->orWhereDate('application_deadline', '>=', today());
+    })
+    ->latest('published_at')
+    ->take(3)
+    ->get();
+
+// সর্বশেষ ব্যবসায়িক সহযোগিতা
+$latestPartnerships = BusinessPost::with(['category', 'user'])
+    ->withCount('applications')
+    ->where('post_type', 'partnership')
+    ->where('status', 'published')
+    ->where(function ($q) {
+        $q->whereNull('application_deadline')
+          ->orWhereDate('application_deadline', '>=', today());
+    })
+    ->latest('published_at')
+    ->take(3)
+    ->get();
+
+
+
+
         return view('portal.home', compact(
             'latestJobs',
             'latestWorks',
             'jobCount',
             'workCount',
+            'latestOpportunities',
+            'latestPartnerships',
             'jobCategories'
         ));
     }

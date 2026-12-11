@@ -100,6 +100,95 @@
                    class="w-full rounded-xl border border-gray-300 px-3 py-2.5">
         </div>
 
+
+{{-- যোগাযোগের তথ্য --}}
+<div class="md:col-span-2 mt-4">
+    <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-4">
+        <h3 class="font-semibold text-gray-800">
+            পোস্টদাতার যোগাযোগের তথ্য
+        </h3>
+
+        <p class="text-sm text-gray-600 mt-1">
+            এই তথ্য পাবলিক পোস্টে দেখানো হবে না।
+            আপনার আবেদন গৃহীত হলে আবেদনকারী তার ড্যাশবোর্ড থেকে
+            যোগাযোগের তথ্য দেখতে পারবেন।
+        </p>
+    </div>
+</div>
+
+<div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">
+        যোগাযোগকারীর নাম
+    </label>
+
+    <input
+        type="text"
+        name="contact_name"
+        value="{{ $value('contact_name') }}"
+        maxlength="150"
+        class="w-full rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+        placeholder="নাম লিখুন"
+    >
+    @error('contact_name')
+        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+    @enderror
+</div>
+
+<div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">
+        মোবাইল নম্বর
+    </label>
+
+    <input
+        type="text"
+        name="contact_phone"
+        value="{{ $value('contact_phone') }}"
+        maxlength="30"
+        class="w-full rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+        placeholder="01XXXXXXXXX"
+    >
+    @error('contact_phone')
+        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+    @enderror
+</div>
+
+<div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">
+        WhatsApp নম্বর
+    </label>
+
+    <input
+        type="text"
+        name="contact_whatsapp"
+        value="{{ $value('contact_whatsapp') }}"
+        maxlength="30"
+        class="w-full rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+        placeholder="WhatsApp নম্বর (ঐচ্ছিক)"
+    >
+    @error('contact_whatsapp')
+        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+    @enderror
+</div>
+
+<div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">
+        ইমেইল
+    </label>
+
+    <input
+        type="email"
+        name="contact_email"
+        value="{{ $value('contact_email') }}"
+        maxlength="150"
+        class="w-full rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+        placeholder="ইমেইল (ঐচ্ছিক)"
+    >
+    @error('contact_email')
+        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+    @enderror
+</div>
+
+
     </div>
 
     {{-- Investment --}}

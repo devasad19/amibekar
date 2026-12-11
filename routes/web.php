@@ -31,8 +31,13 @@ use App\Http\Controllers\Dashboard\EntrepreneurDashboardController;
 use App\Http\Controllers\Dashboard\EntrepreneurProductController;
 use App\Http\Controllers\Dashboard\EntrepreneurBusinessProfileController;
 use App\Http\Controllers\Dashboard\EntrepreneurBusinessOpportunityController;
-
-
+use App\Http\Controllers\Dashboard\EntrepreneurBusinessPartnershipController;
+use App\Http\Controllers\Portal\BusinessPostPortalController;
+use App\Http\Controllers\Portal\BusinessApplicationController;
+use App\Http\Controllers\Dashboard\EntrepreneurBusinessApplicationController;
+use App\Http\Controllers\Dashboard\MyApplicationController;
+use App\Http\Controllers\Dashboard\BusinessApplicationContactController;
+use App\Http\Controllers\Dashboard\InvestorController;
 
 
 
@@ -45,6 +50,42 @@ use App\Http\Controllers\Dashboard\EntrepreneurBusinessOpportunityController;
 // Home
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
+
+// ব্যবসার সুযোগ
+Route::get('/business-opportunities', [
+    BusinessPostPortalController::class,
+    'opportunities'
+])->name('opportunities.index');
+
+Route::get('/business-opportunities/{businessPost:slug}', [
+    BusinessPostPortalController::class,
+    'showOpportunity'
+])->name('opportunities.show');
+
+// ব্যবসায়িক সহযোগিতা
+Route::get('/business-partnerships', [
+    BusinessPostPortalController::class,
+    'partnerships'
+])->name('partnerships.index');
+
+Route::get('/business-partnerships/{businessPost:slug}', [
+    BusinessPostPortalController::class,
+    'showPartnership'
+])->name('partnerships.show');
+
+// আবেদন: শুধু Login করা ব্যবহারকারী
+Route::middleware('auth')->group(function () {
+    Route::post('/business-posts/{businessPost}/apply', [
+        BusinessApplicationController::class,
+        'store'
+    ])->name('business-posts.apply');
+});
+
+
+
+
+
+
 
 
 // Public Jobs
@@ -135,6 +176,12 @@ Route::middleware(['auth'])
 
 
 
+Route::get(
+    '/business-applications/{businessApplication}/contact',
+    [BusinessApplicationContactController::class, 'show']
+)->name('business-applications.contact');
+
+
     
         /*
         |--------------------------------------------------------------------------
@@ -145,6 +192,7 @@ Route::middleware(['auth'])
         Route::get('/', [DashboardController::class, 'index'])
             ->name('index');
 
+ 
 
         /*
         |--------------------------------------------------------------------------
@@ -157,6 +205,66 @@ Route::middleware(['auth'])
 
         Route::put('/profile', [ProfileController::class, 'update'])
             ->name('profile.update');
+
+
+
+
+
+
+
+// Investor Routes
+Route::prefix('investor')
+    ->name('investor.')
+    ->group(function () {
+
+        // Investor Dashboard
+        Route::get('/', [InvestorController::class, 'index'])
+            ->name('dashboard');
+
+        // Investment Offers
+        Route::get('/investment-offers', [InvestorController::class, 'offers'])
+            ->name('investment-offers.index');
+
+        Route::get('/investment-offers/create', [InvestorController::class, 'createOffer'])
+            ->name('investment-offers.create');
+
+        Route::post('/investment-offers', [InvestorController::class, 'storeOffer'])
+            ->name('investment-offers.store');
+
+        Route::get('/investment-offers/{investmentOffer}/edit', [InvestorController::class, 'editOffer'])
+            ->name('investment-offers.edit');
+
+        Route::put('/investment-offers/{investmentOffer}', [InvestorController::class, 'updateOffer'])
+            ->name('investment-offers.update');
+
+        Route::delete('/investment-offers/{investmentOffer}', [InvestorController::class, 'destroyOffer'])
+            ->name('investment-offers.destroy');
+
+
+        // Received Investment Proposals
+        Route::get('/received-investment-proposals', [InvestorController::class, 'receivedProposals'])
+            ->name('received-investment-proposals.index');
+
+        Route::get('/received-investment-proposals/{investmentProposal}', [InvestorController::class, 'showProposal'])
+            ->name('received-investment-proposals.show');
+
+        Route::patch('/received-investment-proposals/{investmentProposal}/status', [InvestorController::class, 'updateProposalStatus'])
+            ->name('received-investment-proposals.status');
+
+
+        // My Investment Offers
+        Route::get('/my-investment-offers', [InvestorController::class, 'myInvestmentOffers'])
+            ->name('my-investment-offers.index');
+
+        Route::get('/my-investment-offers/{investmentProposal}', [InvestorController::class, 'showMyInvestmentOffer'])
+            ->name('my-investment-offers.show');
+
+        Route::delete('/my-investment-offers/{investmentProposal}', [InvestorController::class, 'withdrawInvestmentOffer'])
+            ->name('my-investment-offers.withdraw');
+
+    });
+
+
 
 
 
@@ -537,6 +645,12 @@ Route::middleware(['active.role:entrepreneur'])
     ->name('entrepreneur.')
     ->group(function () {
 
+
+Route::get('/my-applications', [MyApplicationController::class, 'index'])
+    ->name('my-applications.index');
+
+
+
         Route::get('/business-profile', [
             EntrepreneurBusinessProfileController::class,
             'edit'
@@ -636,11 +750,86 @@ Route::middleware(['active.role:entrepreneur'])
        
 
 
+Route::prefix('partnerships')->name('partnerships.')->group(function () {
+
+    Route::get('/', [
+        EntrepreneurBusinessPartnershipController::class,
+        'index'
+    ])->name('index');
+
+    Route::get('/create', [
+        EntrepreneurBusinessPartnershipController::class,
+        'create'
+    ])->name('create');
+
+    Route::post('/', [
+        EntrepreneurBusinessPartnershipController::class,
+        'store'
+    ])->name('store');
+
+    Route::get('/{businessPost}/edit', [
+        EntrepreneurBusinessPartnershipController::class,
+        'edit'
+    ])->name('edit');
+
+    Route::put('/{businessPost}', [
+        EntrepreneurBusinessPartnershipController::class,
+        'update'
+    ])->name('update');
+
+    Route::patch('/{businessPost}/status', [
+        EntrepreneurBusinessPartnershipController::class,
+        'updateStatus'
+    ])->name('status');
+
+    Route::delete('/{businessPost}', [
+        EntrepreneurBusinessPartnershipController::class,
+        'destroy'
+    ])->name('destroy');
+
+});
+
+// Business Applications
+Route::prefix('applications')->name('applications.')->group(function () {
+
+    // সব পোস্টের আবেদন
+    Route::get('/', [
+        EntrepreneurBusinessApplicationController::class,
+        'index'
+    ])->name('index');
+
+    // আবেদনকারীর বিস্তারিত
+    Route::get('/{application}', [
+        EntrepreneurBusinessApplicationController::class,
+        'show'
+    ])->name('show');
+
+    // আবেদন গ্রহণ / বাতিল / Shortlist
+    Route::patch('/{application}/status', [
+        EntrepreneurBusinessApplicationController::class,
+        'updateStatus'
+    ])->name('status');
+
+});
 
 
 
 
 
+
+
+
+
+
+
+
+
+
+// নির্দিষ্ট ব্যবসার সুযোগ / সহযোগিতার আবেদন
+Route::get('/posts/{businessPost}/applications', [
+    EntrepreneurBusinessApplicationController::class,
+    'postIndex'
+])->name('posts.applications.index');
 
     });
 

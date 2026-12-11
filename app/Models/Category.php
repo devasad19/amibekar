@@ -41,4 +41,21 @@ class Category extends Model
     {
         return $this->hasMany(WorkPost::class);
     }
+
+
+public function investmentOffers(): HasMany
+{
+    return $this->hasMany(InvestmentOffer::class);
+}
+
+public function investmentRequests(): HasMany
+{
+    return $this->hasMany(InvestmentRequest::class);
+}
+
+
+
+
+
+
 }

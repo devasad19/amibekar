@@ -248,6 +248,237 @@
 </section>
 
 
+{{-- Business Opportunities & Partnerships --}}
+<section class="bg-gradient-to-b from-emerald-50/70 to-white border-y border-emerald-100">
+
+    <div class="max-w-7xl mx-auto px-4 py-14 md:py-16">
+
+        {{-- Section Heading --}}
+        <div class="text-center max-w-2xl mx-auto mb-10">
+
+            <span class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-700 px-4 py-1.5 rounded-full text-xs font-bold">
+                <span>🤝</span> ব্যবসা ও উদ্যোক্তা
+            </span>
+
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mt-4">
+                ব্যবসার সুযোগ খুঁজুন, সঠিক পার্টনার খুঁজে নিন
+            </h2>
+
+            <p class="text-gray-500 text-sm md:text-base mt-3 leading-7">
+                নতুন ব্যবসা শুরু, ব্যবসা সম্প্রসারণ, বিনিয়োগ কিংবা
+                ব্যবসায়িক সহযোগিতার জন্য প্রয়োজনীয় মানুষ খুঁজুন Amibekar-এ।
+            </p>
+
+        </div>
+
+
+        {{-- Business Opportunities --}}
+        <div class="mb-14">
+
+            <div class="flex items-center justify-between gap-3 mb-6">
+
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900">
+                        <span class="text-emerald-600">▰</span>
+                        নতুন ব্যবসার সুযোগ
+                    </h3>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        ডিলারশিপ, ডিস্ট্রিবিউটরশিপ, রিসেলার ও ফ্র্যাঞ্চাইজি।
+                    </p>
+                </div>
+
+                <a href="{{ route('opportunities.index') }}"
+                   class="shrink-0 text-sm font-bold text-emerald-700 hover:text-emerald-900">
+                    সব সুযোগ →
+                </a>
+
+            </div>
+
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                @forelse($latestOpportunities as $post)
+
+                    <a href="{{ route('opportunities.show', $post->slug) }}"
+                       class="group bg-white border border-emerald-100 rounded-2xl p-5 hover:border-emerald-400 hover:shadow-lg transition">
+
+                        <div class="flex items-center justify-between gap-2">
+
+                            <span class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full">
+                                {{ $post->category?->name ?? 'ব্যবসার সুযোগ' }}
+                            </span>
+
+                            <span class="text-xs text-gray-400">
+                                {{ $post->published_at?->diffForHumans() }}
+                            </span>
+
+                        </div>
+
+                        <h4 class="font-bold text-lg text-gray-900 mt-4 group-hover:text-emerald-700">
+                            {{ $post->title }}
+                        </h4>
+
+                        <p class="text-sm text-gray-500 mt-2 leading-6">
+                            {{ \Illuminate\Support\Str::limit($post->short_description ?: $post->description, 100) }}
+                        </p>
+
+                        <div class="mt-4 space-y-2 text-sm text-gray-500">
+
+                            <p>📍 {{ $post->location ?: 'স্থান উল্লেখ নেই' }}</p>
+
+                            @if($post->investment_required)
+                                <p>💰 বিনিয়োগ প্রয়োজন</p>
+                            @endif
+
+                            <p>👥 {{ $post->applications_count }} টি আবেদন</p>
+
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-gray-100 flex justify-between items-center">
+
+                            <span class="text-xs text-gray-500">
+                                {{ $post->user?->name ?? 'উদ্যোক্তা' }}
+                            </span>
+
+                            <span class="text-sm font-bold text-emerald-600">
+                                বিস্তারিত →
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                @empty
+
+                    <div class="col-span-full text-center py-8 bg-white rounded-xl border border-dashed border-gray-300 text-gray-500">
+                        এখনো কোনো ব্যবসার সুযোগ প্রকাশিত হয়নি।
+                    </div>
+
+                @endforelse
+
+            </div>
+
+        </div>
+
+
+        {{-- Business Partnerships --}}
+        <div>
+
+            <div class="flex items-center justify-between gap-3 mb-6">
+
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900">
+                        <span class="text-blue-600">▰</span>
+                        ব্যবসায়িক সহযোগিতা
+                    </h3>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        বিনিয়োগকারী, ব্যবসায়িক পার্টনার ও যৌথ উদ্যোগ খুঁজুন।
+                    </p>
+                </div>
+
+                <a href="{{ route('partnerships.index') }}"
+                   class="shrink-0 text-sm font-bold text-blue-700 hover:text-blue-900">
+                    সব সহযোগিতা →
+                </a>
+
+            </div>
+
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                @forelse($latestPartnerships as $post)
+
+                    <a href="{{ route('partnerships.show', $post->slug) }}"
+                       class="group bg-white border border-blue-100 rounded-2xl p-5 hover:border-blue-400 hover:shadow-lg transition">
+
+                        <div class="flex items-center justify-between gap-2">
+
+                            <span class="text-xs font-semibold bg-blue-50 text-blue-700 px-3 py-1.5 rounded-full">
+                                {{ $post->category?->name ?? 'ব্যবসায়িক সহযোগিতা' }}
+                            </span>
+
+                            <span class="text-xs text-gray-400">
+                                {{ $post->published_at?->diffForHumans() }}
+                            </span>
+
+                        </div>
+
+                        <h4 class="font-bold text-lg text-gray-900 mt-4 group-hover:text-blue-700">
+                            {{ $post->title }}
+                        </h4>
+
+                        <p class="text-sm text-gray-500 mt-2 leading-6">
+                            {{ \Illuminate\Support\Str::limit($post->short_description ?: $post->description, 100) }}
+                        </p>
+
+                        <div class="mt-4 space-y-2 text-sm text-gray-500">
+
+                            <p>📍 {{ $post->location ?: 'স্থান উল্লেখ নেই' }}</p>
+
+                            @if($post->investment_required)
+                                <p>💰 বিনিয়োগ প্রয়োজন</p>
+                            @endif
+
+                            <p>👥 {{ $post->applications_count }} টি আবেদন</p>
+
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-gray-100 flex justify-between items-center">
+
+                            <span class="text-xs text-gray-500">
+                                {{ $post->user?->name ?? 'উদ্যোক্তা' }}
+                            </span>
+
+                            <span class="text-sm font-bold text-blue-600">
+                                বিস্তারিত →
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                @empty
+
+                    <div class="col-span-full text-center py-8 bg-white rounded-xl border border-dashed border-gray-300 text-gray-500">
+                        এখনো কোনো ব্যবসায়িক সহযোগিতার পোস্ট প্রকাশিত হয়নি।
+                    </div>
+
+                @endforelse
+
+            </div>
+
+        </div>
+
+
+        {{-- Call to Action --}}
+        <div class="mt-12 bg-gradient-to-r from-emerald-700 to-teal-600 rounded-2xl p-6 md:p-8 text-white flex flex-col md:flex-row items-center justify-between gap-5">
+
+            <div>
+                <h3 class="text-xl font-bold">
+                    আপনারও কি ব্যবসার সুযোগ বা সহযোগিতা প্রয়োজন?
+                </h3>
+
+                <p class="text-emerald-50 text-sm mt-2">
+                    Amibekar-এ আপনার প্রস্তাব প্রকাশ করুন এবং আগ্রহী মানুষের সঙ্গে যুক্ত হন।
+                </p>
+            </div>
+
+            <a href="{{ route('login') }}"
+               class="shrink-0 bg-white text-emerald-700 font-bold px-6 py-3 rounded-xl hover:bg-emerald-50 transition">
+                শুরু করুন →
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
 {{-- Latest Local Works --}}
 <section class="max-w-7xl mx-auto px-4 py-14">
 

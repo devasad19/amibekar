@@ -41,6 +41,11 @@ class RoleSeeder extends Seeder
                 'description' => 'Person interested in investing',
             ],
             [
+                'name' => 'Seeking Investment',
+                'slug' => 'seeking-investment',
+                'description' => 'Person seeking investment for starting or expanding a business',
+            ],
+            [
                 'name' => 'Learner',
                 'slug' => 'learner',
                 'description' => 'Person looking for training',

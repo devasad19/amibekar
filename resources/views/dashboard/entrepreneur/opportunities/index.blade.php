@@ -114,7 +114,18 @@
                         <div class="flex flex-wrap gap-4 text-xs text-gray-500 mt-3">
                             <span>📍 {{ $post->location ?: 'অবস্থান উল্লেখ নেই' }}</span>
                             <span>👁 {{ $post->views }} বার দেখা</span>
-                            <span>📩 {{ $post->applications_count ?? $post->applications()->count() }} টি আবেদন</span>
+                            <a href="{{ route('dashboard.entrepreneur.posts.applications.index', $post) }}"
+                                class="inline-flex items-center gap-2 px-3 py-2 rounded-lg
+                                        bg-blue-50 text-blue-700 hover:bg-blue-100
+                                        text-xs font-semibold">
+
+                                    👥 আবেদনকারী
+
+                                    <span class="bg-blue-200 text-blue-800 px-2 py-0.5 rounded-full">
+                                        {{ $post->applications_count ?? $post->applications()->count() }}
+                                    </span>
+
+                                </a>
                         </div>
 
                     </div>

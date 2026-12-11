@@ -20,6 +20,12 @@ class BusinessPost extends Model
         'short_description',
         'description',
         'location',
+
+        'contact_name',
+        'contact_phone',
+        'contact_whatsapp',
+        'contact_email',
+
         'investment_min',
         'investment_max',
         'investment_required',
