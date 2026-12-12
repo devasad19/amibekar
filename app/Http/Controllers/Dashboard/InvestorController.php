@@ -9,6 +9,7 @@ use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 
 class InvestorController extends Controller
 {
@@ -112,12 +113,20 @@ class InvestorController extends Controller
     {
         $this->authorizeInvestor();
 
-        $offers = InvestmentOffer::with('category')
-            ->where('user_id', auth()->id())
+        $offers = InvestmentOffer::query()
+            ->where('user_id', Auth::id())
+            ->with([
+                'category',
+                'applications.sender',
+            ])
+            ->withCount([
+                'applications',
+            ])
             ->latest()
-            ->paginate(10);
+            ->paginate(15);
 
         return view('dashboard.investor.offers.index', compact('offers'));
+        
     }
 
     /**
@@ -251,24 +260,7 @@ class InvestorController extends Controller
             ->with('success', 'বিনিয়োগের প্রস্তাব মুছে ফেলা হয়েছে।');
     }
 
-    /**
-     * List proposals received by investor.
-     */
-    public function receivedProposals()
-    {
-        $this->authorizeInvestor();
-
-        $proposals = InvestmentProposal::with([
-                'sender',
-                'investmentOffer',
-                'investmentRequest',
-            ])
-            ->where('receiver_user_id', auth()->id())
-            ->latest()
-            ->paginate(10);
-
-        return view('dashboard.investor.proposals.index', compact('proposals'));
-    }
+ 
 
     /**
      * Show received proposal details.
@@ -326,23 +318,63 @@ class InvestorController extends Controller
     /**
      * List investment offers sent by investor to business seekers.
      */
-    public function myInvestmentOffers()
-    {
-        $this->authorizeInvestor();
 
-        $proposals = InvestmentProposal::with([
-                'receiver',
-                'investmentRequest',
-            ])
-            ->where('sender_user_id', auth()->id())
-            ->where('proposal_type', 'investment_offer')
-            ->latest()
-            ->paginate(10);
+/*
+|--------------------------------------------------------------------------
+| আমার বিনিয়োগ অফার
+|--------------------------------------------------------------------------
+| বিনিয়োগকারী যেসব বিনিয়োগ প্রস্তাব সরাসরি
+| বিনিয়োগ প্রত্যাশীদের পাঠিয়েছেন।
+*/
 
-        return view('dashboard.investor.my-investment-offers.index', compact(
-            'proposals'
-        ));
-    }
+public function myInvestmentOffers()
+{
+    $this->authorizeInvestor();
+
+    $proposals = \App\Models\InvestmentProposal::query()
+        ->where('sender_user_id', auth()->id())
+        ->where('proposal_type', 'investment_offer')
+        ->with([
+            'investmentRequest.category',
+            'receiver',
+        ])
+        ->latest()
+        ->paginate(10);
+
+    return view(
+        'dashboard.investor.my-investment-offers.index',
+        compact('proposals')
+    );
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| বিনিয়োগ প্রত্যাশীদের প্রস্তাবসমূহ
+|--------------------------------------------------------------------------
+| বিনিয়োগকারীর প্রকাশিত অফারে যারা আবেদন করেছেন।
+*/
+
+public function receivedProposals()
+{
+    $this->authorizeInvestor();
+
+    $proposals = \App\Models\InvestmentProposal::query()
+        ->where('receiver_user_id', auth()->id())
+        ->where('proposal_type', 'application')
+        ->whereNotNull('investment_offer_id')
+        ->with([
+            'investmentOffer.category',
+            'sender',
+        ])
+        ->latest()
+        ->paginate(10);
+
+    return view(
+        'dashboard.investor.proposals.index',
+        compact('proposals')
+    );
+}
 
     /**
      * Show outgoing investment offer details.

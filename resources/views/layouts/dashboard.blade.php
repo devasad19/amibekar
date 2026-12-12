@@ -160,48 +160,54 @@
 
 
                 {{-- Role Switcher --}}
-                @if($activeRoles->count() > 0)
+               
+{{-- Role Switcher --}}
+@if($activeRoles->count() > 0)
 
-                    <form action="{{ route('dashboard.roles.switch') }}"
-                          method="POST">
 
-                        @csrf
+<form id="roleSwitchForm"
+      action="{{ route('dashboard.roles.switch') }}"
+      method="POST">
 
-                        <select name="role_id"
-                                onchange="this.form.submit()"
-                                aria-label="সক্রিয় প্রোফাইল পরিবর্তন"
-                                class="max-w-36 sm:max-w-48
-                                       text-xs sm:text-sm
-                                       rounded-lg border-gray-200
-                                       focus:border-emerald-500
-                                       focus:ring-emerald-500 py-2">
+    @csrf
 
-                            @foreach($activeRoles as $role)
+    <select id="roleSwitcher"
+            name="role_id"
+            aria-label="সক্রিয় প্রোফাইল পরিবর্তন"
+            class="max-w-36 sm:max-w-48
+                   text-xs sm:text-sm
+                   rounded-lg border-gray-200
+                   focus:border-emerald-500
+                   focus:ring-emerald-500 py-2">
 
-                                <option value="{{ $role->id }}"
-                                    @selected($currentRole?->id === $role->id)>
+        @foreach($activeRoles as $role)
 
-                                    {{ $role->name }}
+            <option value="{{ $role->id }}"
+                @selected($currentRole?->id === $role->id)>
 
-                                </option>
+                {{ $role->name }}
 
-                            @endforeach
+            </option>
 
-                        </select>
+        @endforeach
 
-                    </form>
+    </select>
 
-                @else
+</form>
 
-                    <a href="{{ route('dashboard.roles.index') }}"
-                       class="text-xs sm:text-sm bg-emerald-600
-                              text-white px-3 py-2 rounded-lg">
 
-                        প্রোফাইল তৈরি করুন
+@else
 
-                    </a>
+    <a href="{{ route('dashboard.roles.index') }}"
+       class="text-xs sm:text-sm bg-emerald-600
+              text-white px-3 py-2 rounded-lg">
 
-                @endif
+        প্রোফাইল তৈরি করুন
+
+    </a>
+
+@endif
+
 
 
                 {{-- User Profile --}}
@@ -297,6 +303,88 @@
 </div>
 
 
+
+{{-- ROLE SWITCH LOADING MODAL --}}
+<div id="roleLoadingModal"
+     class="fixed inset-0 z-[100] hidden
+            items-center justify-center
+            bg-gray-900/50 backdrop-blur-sm
+            px-4">
+
+    <div class="w-full max-w-xs bg-white
+                rounded-2xl shadow-2xl
+                p-7 text-center
+                transform transition-all">
+
+        {{-- Loading Spinner --}}
+        <div class="relative w-16 h-16 mx-auto mb-5">
+
+            <div class="absolute inset-0 rounded-full
+                        border-4 border-emerald-100">
+            </div>
+
+            <div class="absolute inset-0 rounded-full
+                        border-4 border-transparent
+                        border-t-emerald-600
+                        animate-spin">
+            </div>
+
+            <div class="absolute inset-0 flex
+                        items-center justify-center">
+
+                <i data-lucide="refresh-cw"
+                   class="w-6 h-6 text-emerald-600">
+                </i>
+
+            </div>
+
+        </div>
+
+        {{-- Loading Text --}}
+        <h3 class="text-lg font-bold text-gray-800 mb-2">
+
+            প্রোফাইল পরিবর্তন হচ্ছে...
+
+        </h3>
+
+        <p class="text-sm text-gray-500 leading-relaxed">
+
+            আপনার নির্বাচিত প্রোফাইলের
+            ড্যাশবোর্ড প্রস্তুত করা হচ্ছে।
+            অনুগ্রহ করে অপেক্ষা করুন।
+
+        </p>
+
+        {{-- Loading Indicator --}}
+        <div class="flex justify-center gap-1.5 mt-5">
+
+            <span class="w-2 h-2 rounded-full
+                         bg-emerald-600 animate-bounce"
+                  style="animation-delay: 0ms">
+            </span>
+
+            <span class="w-2 h-2 rounded-full
+                         bg-emerald-600 animate-bounce"
+                  style="animation-delay: 150ms">
+            </span>
+
+            <span class="w-2 h-2 rounded-full
+                         bg-emerald-600 animate-bounce"
+                  style="animation-delay: 300ms">
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
 {{-- SCRIPTS --}}
 <script>
 
@@ -367,10 +455,60 @@
 
     }
 
+
+</script>
+<script>
+ 
+// Role Switch
+document.addEventListener('DOMContentLoaded', function () {
+
+    const roleSwitcher = document.getElementById('roleSwitcher');
+    const roleSwitchForm = document.getElementById('roleSwitchForm');
+    const roleLoadingModal = document.getElementById('roleLoadingModal');
+
+    if (!roleSwitcher || !roleSwitchForm) {
+        return;
+    }
+
+    roleSwitcher.addEventListener('change', function () {
+
+        const selectedRoleId = this.value;
+
+        if (!selectedRoleId) {
+            return;
+        }
+
+        // Form-এর role_id নিশ্চিত করা
+        const roleInput = roleSwitchForm.querySelector('[name="role_id"]');
+
+        if (!roleInput) {
+            console.error('role_id input পাওয়া যায়নি');
+            return;
+        }
+
+        roleInput.value = selectedRoleId;
+
+        // Loading Modal দেখানো
+        if (roleLoadingModal) {
+            roleLoadingModal.classList.remove('hidden');
+            roleLoadingModal.classList.add('flex');
+        }
+
+        document.body.classList.add('overflow-hidden');
+
+        // Form submit
+        roleSwitchForm.submit();
+
+    });
+
+});
+
+
 </script>
 
 
 @yield('scripts')
 
+ 
 </body>
 </html>

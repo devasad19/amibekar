@@ -84,27 +84,39 @@
 
     {{-- Role Switcher --}}
     <div class="p-4 border-b border-gray-100">
+ 
 
-        <form action="{{ route('dashboard.roles.switch') }}" method="POST">
-            @csrf
 
-            <label class="block text-xs font-semibold text-gray-500 mb-2">
-                সক্রিয় প্রোফাইল
-            </label>
 
-            <select name="role_id"
-                    onchange="this.form.submit()"
-                    class="w-full rounded-xl border-gray-200 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+<form id="roleSwitchForm"
+      action="{{ route('dashboard.roles.switch') }}"
+      method="POST">
 
-                @foreach(auth()->user()->activeRoles as $role)
-                    <option value="{{ $role->id }}"
-                        @selected($sidebarRole?->id === $role->id)>
-                        {{ $role->name }}
-                    </option>
-                @endforeach
+    @csrf
 
-            </select>
-        </form>
+    <select id="roleSwitcher"
+            name="role_id"
+            aria-label="সক্রিয় প্রোফাইল পরিবর্তন"
+            class="w-full rounded-xl border-gray-500 text-sm focus:ring-emerald-500 focus:border-emerald-500 ">
+
+        @foreach($activeRoles as $role)
+
+            <option value="{{ $role->id }}"
+                @selected($currentRole?->id === $role->id)>
+
+                {{ $role->name }}
+
+            </option>
+
+        @endforeach
+
+    </select>
+
+</form>
+
+
+
+
 
     </div>
 
@@ -112,16 +124,24 @@
     {{-- Navigation --}}
     <nav class="flex-1 p-4 space-y-5 overflow-y-auto">
 
-        {{-- Dashboard --}}
-        <a href="{{ route('dashboard.index') }}"
-           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium
-           {{ request()->routeIs('dashboard.index')
-                ? 'bg-emerald-50 text-emerald-700'
-                : 'text-gray-600 hover:bg-gray-50' }}">
 
-            <span>⌂</span>
-            <span>ড্যাশবোর্ড</span>
-        </a>
+@php
+    $roleSlug = $sidebarRole?->slug;
+@endphp
+
+{{-- Role Specific Dashboard --}}
+<a href="{{ $sidebarRole
+        ? route('dashboard.roles.show', ['role' => $sidebarRole->slug])
+        : route('dashboard.index') }}"
+   class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium
+   {{ request()->routeIs('dashboard.roles.show')
+        ? 'bg-emerald-50 text-emerald-700'
+        : 'text-gray-600 hover:bg-gray-50' }}">
+
+    <span>⌂</span>
+    <span>ড্যাশবোর্ড</span>
+
+</a>
 
 
         @php

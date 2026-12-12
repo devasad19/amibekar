@@ -4,7 +4,6 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Auth\AuthController;
-
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\RoleManagementController;
@@ -38,7 +37,9 @@ use App\Http\Controllers\Dashboard\EntrepreneurBusinessApplicationController;
 use App\Http\Controllers\Dashboard\MyApplicationController;
 use App\Http\Controllers\Dashboard\BusinessApplicationContactController;
 use App\Http\Controllers\Dashboard\InvestorController;
-
+use App\Http\Controllers\Portal\InvestmentPortalController;
+use App\Http\Controllers\Dashboard\SeekingInvestmentController;
+use App\Http\Controllers\Investor\InvestmentApplicationController;
 
 
 /*
@@ -80,6 +81,102 @@ Route::middleware('auth')->group(function () {
         'store'
     ])->name('business-posts.apply');
 });
+
+ 
+
+
+Route::prefix('investments')->name('investments.')->group(function () {
+
+    // বিনিয়োগকারীদের প্রকাশিত অফার
+    Route::get('/offers', [InvestmentPortalController::class, 'offers'])
+        ->name('offers.index');
+
+    Route::get('/offers/{slug}', [InvestmentPortalController::class, 'showOffer'])
+        ->name('offers.show');
+
+    // উদ্যোক্তাদের প্রকাশিত বিনিয়োগের আবেদন
+    Route::get('/requests', [InvestmentPortalController::class, 'requests'])
+        ->name('requests.index');
+
+    Route::get('/requests/create', [InvestmentPortalController::class, 'createRequest'])
+        ->middleware('auth')
+        ->name('requests.create');
+
+    Route::post('/requests', [InvestmentPortalController::class, 'storeRequest'])
+        ->middleware('auth')
+        ->name('requests.store');
+
+    Route::get('/requests/{slug}', [InvestmentPortalController::class, 'showRequest'])
+        ->name('requests.show');
+
+// Investor Offer-এ উদ্যোক্তার আবেদন ফর্ম
+Route::get('/offers/{slug}/apply',
+    [InvestmentPortalController::class, 'createOfferApplication'])
+    ->middleware('auth')
+    ->name('offers.apply');
+
+// আবেদন Submit
+Route::post('/offers/{slug}/apply',
+    [InvestmentPortalController::class, 'applyToOffer'])
+    ->middleware('auth')
+    ->name('offers.proposals.store');
+ 
+});
+// routes/web.php
+
+
+
+Route::prefix('dashboard/investor')
+    ->name('dashboard.investor.')
+    ->middleware('auth')
+    ->group(function () {
+
+        // একটি অফারের সব আবেদনকারী
+        Route::get('/investment-offers/{offer}/applications', [
+            InvestmentApplicationController::class,
+            'index'
+        ])->name('investment-offers.applications.index');
+
+        // একজন আবেদনকারীর বিস্তারিত
+        Route::get('/investment-offers/{offer}/applications/{application}', [
+            InvestmentApplicationController::class,
+            'show'
+        ])->name('investment-offers.applications.show');
+
+        // আবেদন Review / Shortlist / Approve / Reject
+        Route::patch('/investment-offers/{offer}/applications/{application}/status', [
+            InvestmentApplicationController::class,
+            'updateStatus'
+        ])->name('investment-offers.applications.status');
+
+        Route::get('/offers', [InvestmentOfferController::class, 'index'])
+            ->name('offers.index');
+
+    });
+
+
+
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/offers/{slug}/apply', [
+        InvestmentPortalController::class,
+        'createOfferApplication'
+    ])->name('offers.apply');
+
+    Route::post('/offers/{slug}/apply', [
+        InvestmentPortalController::class,
+        'applyToOffer'
+    ])->name('offers.proposals.store');
+
+    Route::post('/requests/{slug}/proposals', [
+        InvestmentPortalController::class,
+        'sendOfferToRequest'
+    ])->name('requests.proposals.store');
+
+});
+
+
 
 
 
@@ -146,11 +243,55 @@ Route::middleware('guest')->group(function () {
 
 
 
+
+
+ 
+
 /*
 |--------------------------------------------------------------------------
 | Authenticated Dashboard Routes
 |--------------------------------------------------------------------------
 */
+
+
+
+Route::middleware(['auth'])
+    ->prefix('dashboard/seeking-investment')
+    ->name('dashboard.seeking-investment.')
+    ->group(function () {
+
+        // প্রাপ্ত বিনিয়োগ প্রস্তাব
+        Route::get('/proposals', [
+            SeekingInvestmentController::class,
+            'receivedProposals'
+        ])->name('proposals.index');
+
+        Route::get('/proposals/{proposal}', [
+            SeekingInvestmentController::class,
+            'showProposal'
+        ])->name('proposals.show');
+
+        Route::patch('/proposals/{proposal}/status', [
+            SeekingInvestmentController::class,
+            'updateProposalStatus'
+        ])->name('proposals.status');
+
+
+        // আমার বিনিয়োগ আবেদন
+        Route::get('/my-applications', [
+            SeekingInvestmentController::class,
+            'myApplications'
+        ])->name('my-applications.index');
+
+        Route::get('/my-applications/{investmentRequest}', [
+            SeekingInvestmentController::class,
+            'showMyApplication'
+        ])->name('my-applications.show');
+
+    });
+
+
+
 
 
 
@@ -206,11 +347,7 @@ Route::get(
         Route::put('/profile', [ProfileController::class, 'update'])
             ->name('profile.update');
 
-
-
-
-
-
+ 
 
 // Investor Routes
 Route::prefix('investor')

@@ -477,7 +477,255 @@
 </section>
 
 
+{{-- Investment Opportunities --}}
+<section class="bg-gradient-to-b from-blue-50/70 to-white border-y border-blue-100">
 
+    <div class="max-w-7xl mx-auto px-4 py-14 md:py-16">
+
+        {{-- Heading --}}
+        <div class="text-center max-w-2xl mx-auto mb-10">
+
+            <span class="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold">
+                🤝 বিনিয়োগ ও উদ্যোক্তা
+            </span>
+
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mt-4">
+                বিনিয়োগের সুযোগ খুঁজুন, ব্যবসায় বিনিয়োগ পান
+            </h2>
+
+            <p class="text-gray-500 text-sm md:text-base mt-3 leading-7">
+                বিনিয়োগকারী ও উদ্যোক্তাদের মধ্যে সরাসরি যোগাযোগের সুযোগ।
+                নিজের বিনিয়োগের প্রস্তাব প্রকাশ করুন অথবা উপযুক্ত বিনিয়োগকারী খুঁজুন।
+            </p>
+
+        </div>
+
+
+        {{-- Investor Offers --}}
+        <div class="mb-14">
+
+            <div class="flex items-center justify-between gap-3 mb-6">
+
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900">
+                        <span class="text-emerald-600">▰</span>
+                        বিনিয়োগের সুযোগ
+                    </h3>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        বিনিয়োগকারীদের প্রকাশিত নতুন অফার।
+                    </p>
+                </div>
+
+                <a href="{{ route('investments.offers.index') }}"
+                   class="shrink-0 text-sm font-bold text-emerald-700 hover:text-emerald-900">
+                    সব অফার →
+                </a>
+
+            </div>
+
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                @forelse($latestInvestmentOffers as $offer)
+
+                    <a href="{{ route('investments.offers.show', $offer->slug) }}"
+                       class="group bg-white border border-emerald-100 rounded-2xl p-5 hover:border-emerald-400 hover:shadow-lg transition">
+
+                        <div class="flex items-center justify-between gap-2">
+
+                            <span class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full">
+                                {{ $offer->category?->name ?? 'বিনিয়োগ' }}
+                            </span>
+
+                            <span class="text-xs text-gray-400">
+                                {{ $offer->published_at?->diffForHumans() }}
+                            </span>
+
+                        </div>
+
+                        <h4 class="font-bold text-lg text-gray-900 mt-4 group-hover:text-emerald-700">
+                            {{ $offer->title }}
+                        </h4>
+
+                        <p class="text-sm text-gray-500 mt-2 leading-6">
+                            {{ \Illuminate\Support\Str::limit($offer->description, 100) }}
+                        </p>
+
+                        <div class="mt-4 space-y-2 text-sm text-gray-500">
+
+                            <p>
+                                📍 {{ $offer->location ?: 'স্থান উল্লেখ নেই' }}
+                            </p>
+
+                            <p>
+                                💰 বিনিয়োগ:
+                                @if($offer->investment_min || $offer->investment_max)
+                                    {{ $offer->investment_min ? number_format((float) $offer->investment_min) : '—' }}
+                                    -
+                                    {{ number_format((float) $offer->investment_max) }} টাকা
+                                @else
+                                    আলোচনা সাপেক্ষে
+                                @endif
+                            </p>
+
+                            <p>
+                                🤝 {{ $offer->investment_type ?: 'বিনিয়োগের ধরন উল্লেখ নেই' }}
+                            </p>
+
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-gray-100 flex justify-between items-center">
+
+                            <span class="text-xs text-gray-500">
+                                {{ $offer->user?->name ?? 'বিনিয়োগকারী' }}
+                            </span>
+
+                            <span class="text-sm font-bold text-emerald-600">
+                                বিস্তারিত →
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                @empty
+
+                    <div class="col-span-full text-center py-8 bg-white rounded-xl border border-dashed border-gray-300 text-gray-500">
+                        এখনো কোনো বিনিয়োগ অফার প্রকাশিত হয়নি।
+                    </div>
+
+                @endforelse
+
+            </div>
+
+        </div>
+
+
+        {{-- Investment Requests --}}
+        <div>
+
+            <div class="flex items-center justify-between gap-3 mb-6">
+
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900">
+                        <span class="text-blue-600">▰</span>
+                        বিনিয়োগ প্রত্যাশী উদ্যোক্তা
+                    </h3>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        যাঁরা ব্যবসার জন্য বিনিয়োগ খুঁজছেন।
+                    </p>
+                </div>
+
+                <a href="{{ route('investments.requests.index') }}"
+                   class="shrink-0 text-sm font-bold text-blue-700 hover:text-blue-900">
+                    সব আবেদন →
+                </a>
+
+            </div>
+
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                @forelse($latestInvestmentRequests as $item)
+
+                    <a href="{{ route('investments.requests.show', $item->slug) }}"
+                       class="group bg-white border border-blue-100 rounded-2xl p-5 hover:border-blue-400 hover:shadow-lg transition">
+
+                        <div class="flex items-center justify-between gap-2">
+
+                            <span class="text-xs font-semibold bg-blue-50 text-blue-700 px-3 py-1.5 rounded-full">
+                                {{ $item->category?->name ?? 'বিনিয়োগ প্রয়োজন' }}
+                            </span>
+
+                            <span class="text-xs text-gray-400">
+                                {{ $item->published_at?->diffForHumans() }}
+                            </span>
+
+                        </div>
+
+                        <h4 class="font-bold text-lg text-gray-900 mt-4 group-hover:text-blue-700">
+                            {{ $item->title }}
+                        </h4>
+
+                        @if($item->business_name)
+                            <p class="text-sm text-gray-500 mt-1">
+                                {{ $item->business_name }}
+                            </p>
+                        @endif
+
+                        <p class="text-sm text-gray-500 mt-2 leading-6">
+                            {{ \Illuminate\Support\Str::limit($item->business_description, 100) }}
+                        </p>
+
+                        <div class="mt-4 space-y-2 text-sm text-gray-500">
+
+                            <p>
+                                💰 প্রয়োজন:
+                                {{ number_format((float) $item->amount_required) }} টাকা
+                            </p>
+
+                            <p>
+                                📍 {{ $item->location ?: 'স্থান উল্লেখ নেই' }}
+                            </p>
+
+                            <p>
+                                🏢 {{ $item->business_stage ?: 'ব্যবসার পর্যায় উল্লেখ নেই' }}
+                            </p>
+
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-gray-100 flex justify-between items-center">
+
+                            <span class="text-xs text-gray-500">
+                                {{ $item->user?->name ?? 'উদ্যোক্তা' }}
+                            </span>
+
+                            <span class="text-sm font-bold text-blue-600">
+                                বিস্তারিত →
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                @empty
+
+                    <div class="col-span-full text-center py-8 bg-white rounded-xl border border-dashed border-gray-300 text-gray-500">
+                        এখনো কোনো বিনিয়োগের আবেদন প্রকাশিত হয়নি।
+                    </div>
+
+                @endforelse
+
+            </div>
+
+        </div>
+
+
+        {{-- CTA --}}
+        <div class="mt-12 bg-gradient-to-r from-blue-700 to-emerald-600 rounded-2xl p-6 md:p-8 text-white flex flex-col md:flex-row items-center justify-between gap-5">
+
+            <div>
+                <h3 class="text-xl font-bold">
+                    আপনার কি বিনিয়োগ প্রয়োজন অথবা বিনিয়োগ করার পরিকল্পনা আছে?
+                </h3>
+
+                <p class="text-blue-50 text-sm mt-2">
+                    Amibekar-এ আপনার প্রস্তাব প্রকাশ করুন এবং আগ্রহী মানুষের সঙ্গে যুক্ত হন।
+                </p>
+            </div>
+
+            <a href="{{ route('login') }}"
+               class="shrink-0 bg-white text-blue-700 font-bold px-6 py-3 rounded-xl hover:bg-blue-50 transition">
+                শুরু করুন →
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
 
 {{-- Latest Local Works --}}
 <section class="max-w-7xl mx-auto px-4 py-14">

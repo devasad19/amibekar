@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Builder;
 
+
 class InvestmentOffer extends Model
 {
     use SoftDeletes;
@@ -65,4 +66,14 @@ class InvestmentOffer extends Model
     {
         return $query->where('user_id', $userId);
     }
+
+
+public function applications(): HasMany
+{
+    return $this->hasMany(InvestmentProposal::class, 'investment_offer_id')
+        ->where('proposal_type', 'application')
+        ->where('status', '!=', 'withdrawn')
+        ->with('sender');
+}
+
 }

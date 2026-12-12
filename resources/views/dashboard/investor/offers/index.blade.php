@@ -54,6 +54,7 @@
                             <th class="px-5 py-4 font-semibold">বিনিয়োগের পরিমাণ</th>
                             <th class="px-5 py-4 font-semibold">খাত</th>
                             <th class="px-5 py-4 font-semibold">অবস্থা</th>
+                            <th class="px-5 py-4 font-semibold">আবেদন</th>
                             <th class="px-5 py-4 font-semibold">প্রকাশের তারিখ</th>
                             <th class="px-5 py-4 font-semibold text-right">কার্যক্রম</th>
                         </tr>
@@ -104,7 +105,23 @@
                                         {{ $status[0] }}
                                     </span>
                                 </td>
+<td class="px-5 py-4">
 
+    <a href="{{ route('dashboard.investor.investment-offers.applications.index', $offer) }}"
+       class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition
+       {{ $offer->applications_count > 0
+            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+            : 'bg-gray-100 text-gray-500 hover:bg-gray-200' }}">
+
+        <i class="fa-solid fa-users"></i>
+
+        {{ $offer->applications_count }} জন আবেদনকারী
+
+        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+
+    </a>
+
+</td>
                                 <td class="px-5 py-4 text-gray-500">
                                     {{ $offer->published_at?->format('d M Y') ?? 'প্রকাশিত নয়' }}
                                 </td>
@@ -185,7 +202,17 @@
                         <div class="text-xs text-gray-400">
                             {{ $offer->location ?: 'অবস্থান উল্লেখ নেই' }}
                         </div>
+<a href="{{ route('dashboard.investor.investment-offers.applications.index', $offer) }}"
+   class="flex items-center justify-between gap-3 p-3 rounded-xl border border-emerald-100 bg-emerald-50 hover:bg-emerald-100 transition">
 
+    <div class="flex items-center gap-2 text-emerald-800 text-sm font-semibold">
+        <i class="fa-solid fa-users"></i>
+        {{ $offer->applications_count }} জন উদ্যোক্তার আবেদন
+    </div>
+
+    <i class="fa-solid fa-chevron-right text-xs text-emerald-700"></i>
+
+</a>
                         <div class="flex gap-2 pt-2">
 
                             <a href="{{ route('dashboard.investor.investment-offers.edit', $offer) }}"

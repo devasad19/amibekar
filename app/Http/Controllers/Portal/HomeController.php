@@ -7,6 +7,8 @@ use App\Models\Category;
 use App\Models\Job;
 use App\Models\WorkPost;
 use App\Models\BusinessPost;
+use App\Models\InvestmentOffer;
+use App\Models\InvestmentRequest;
 
 class HomeController extends Controller
 {
@@ -73,6 +75,34 @@ $latestPartnerships = BusinessPost::with(['category', 'user'])
 
 
 
+$latestInvestmentOffers = InvestmentOffer::query()
+    ->with(['user', 'category'])
+    ->where('status', 'published')
+    ->whereNotNull('published_at')
+    ->where(function ($query) {
+        $query->whereNull('application_deadline')
+            ->orWhereDate('application_deadline', '>=', now()->toDateString());
+    })
+    ->latest('published_at')
+    ->take(3)
+    ->get();
+
+
+$latestInvestmentRequests = InvestmentRequest::query()
+    ->with(['user', 'category'])
+    ->where('status', 'published')
+    ->whereNotNull('published_at')
+    ->where(function ($query) {
+        $query->whereNull('application_deadline')
+            ->orWhereDate('application_deadline', '>=', now()->toDateString());
+    })
+    ->latest('published_at')
+    ->take(3)
+    ->get();
+
+
+
+
 
         return view('portal.home', compact(
             'latestJobs',
@@ -81,7 +111,10 @@ $latestPartnerships = BusinessPost::with(['category', 'user'])
             'workCount',
             'latestOpportunities',
             'latestPartnerships',
-            'jobCategories'
+            'jobCategories',
+
+    'latestInvestmentOffers',
+    'latestInvestmentRequests'
         ));
     }
 }

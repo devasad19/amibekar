@@ -6,7 +6,12 @@
 @section('content')
 
 <div class="max-w-3xl mx-auto space-y-6">
-
+@if(session('warning'))
+    <div class="mb-4 p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-sm">
+        <i class="fa-solid fa-circle-exclamation mr-2"></i>
+        {{ session('warning') }}
+    </div>
+@endif
     <div>
         <h2 class="text-xl font-bold text-gray-800">
             {{ $role->name }} Profile তৈরি করুন

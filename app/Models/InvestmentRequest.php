@@ -12,25 +12,26 @@ class InvestmentRequest extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = [
-        'user_id',
-        'category_id',
-        'title',
-        'slug',
-        'business_name',
-        'amount_required',
-        'location',
-        'business_stage',
-        'investment_model',
-        'offered_equity_percentage',
-        'offered_profit_share',
-        'business_description',
-        'fund_usage',
-        'application_deadline',
-        'status',
-        'views',
-        'published_at',
-    ];
+protected $fillable = [
+    'user_id',
+    'category_id',
+    'title',
+    'slug',
+    'business_name',
+    'amount_required',
+    'location',
+    'business_stage',
+    'business_idea_type',
+    'investment_model',
+    'offered_equity_percentage',
+    'offered_profit_share',
+    'business_description',
+    'fund_usage',
+    'application_deadline',
+    'status',
+    'views',
+    'published_at',
+];
 
     protected function casts(): array
     {
@@ -69,4 +70,15 @@ class InvestmentRequest extends Model
     {
         return $query->where('user_id', $userId);
     }
+
+public function investmentProposals(): HasMany
+{
+    return $this->hasMany(
+        InvestmentProposal::class,
+        'investment_request_id'
+    );
+}
+
+
+
 }

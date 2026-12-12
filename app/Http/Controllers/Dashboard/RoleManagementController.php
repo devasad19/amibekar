@@ -401,6 +401,39 @@ public function setup(Role $role)
     }
 
 
+  
+public function switch(\Illuminate\Http\Request $request)
+{
+    $request->validate([
+        'role_id' => ['required', 'integer', 'exists:roles,id'],
+    ]);
+
+    $user = auth()->user();
+
+    // ব্যবহারকারীর সক্রিয় Role যাচাই
+    $role = $user->roles()
+        ->where('roles.id', $request->role_id)
+        ->wherePivot('status', 'active')
+        ->first();
+
+    if (!$role) {
+        return back()->with('error', 'এই ভূমিকা আপনার জন্য সক্রিয় নয়।');
+    }
+
+    // Active Role পরিবর্তন
+    session([
+        'active_role_id' => $role->id,
+    ]);
+
+    // সংশ্লিষ্ট Role Dashboard-এ পাঠানো
+    return redirect()
+        ->route('dashboard.roles.show', $role)
+        ->with('success', 'আপনার ভূমিকা সফলভাবে পরিবর্তন হয়েছে।');
+}
+
+
+
+
 
 public function show(Role $role)
 {
@@ -412,15 +445,27 @@ public function show(Role $role)
 
     abort_unless($hasAccess, 403);
 
-    $dashboardViews = [
-        'job-seeker' => 'dashboard.roles.dashboards.job-seeker',
-        'worker' => 'dashboard.roles.dashboards.worker',
-        'employer' => 'dashboard.roles.dashboards.employer',
-        'entrepreneur' => 'dashboard.roles.dashboards.entrepreneur',
-        'investor' => 'dashboard.roles.dashboards.investor',
-        'learner' => 'dashboard.roles.dashboards.learner',
-        'trainer' => 'dashboard.roles.dashboards.trainer',
-    ];
+
+$dashboardViews = [
+
+    'job-seeker' => 'dashboard.roles.dashboards.job-seeker',
+
+    'worker' => 'dashboard.roles.dashboards.worker',
+
+    'employer' => 'dashboard.roles.dashboards.employer',
+
+    'entrepreneur' => 'dashboard.roles.dashboards.entrepreneur',
+
+    'investor' => 'dashboard.roles.dashboards.investor',
+
+    'seeking-investment' => 'dashboard.roles.dashboards.seeking-investment',
+
+    'learner' => 'dashboard.roles.dashboards.learner',
+
+    'trainer' => 'dashboard.roles.dashboards.trainer',
+
+];
+
 
     abort_unless(isset($dashboardViews[$role->slug]), 404);
 
@@ -436,16 +481,27 @@ public function show(Role $role)
 
     session(['active_role_id' => $role->id]);
 
-    $roleLabels = [
-        'job-seeker' => 'চাকরিপ্রার্থী',
-        'worker' => 'কর্মী',
-        'employer' => 'নিয়োগদাতা',
-        'entrepreneur' => 'উদ্যোক্তা',
-        'investor' => 'বিনিয়োগকারী',
-        'learner' => 'শিক্ষার্থী',
-        'trainer' => 'প্রশিক্ষক',
-        'seeking-investment' => 'বিনিয়োগ প্রত্যাশী',
-    ];
+
+$roleLabels = [
+
+    'job-seeker' => 'চাকরিপ্রার্থী',
+
+    'worker' => 'কর্মী',
+
+    'employer' => 'নিয়োগদাতা',
+
+    'entrepreneur' => 'উদ্যোক্তা',
+
+    'investor' => 'বিনিয়োগকারী',
+
+    'seeking-investment' => 'বিনিয়োগ প্রত্যাশী',
+
+    'learner' => 'শিক্ষার্থী',
+
+    'trainer' => 'প্রশিক্ষক',
+
+];
+
 
     $roleLabel = $roleLabels[$role->slug];
     $dashboardView = $dashboardViews[$role->slug];
