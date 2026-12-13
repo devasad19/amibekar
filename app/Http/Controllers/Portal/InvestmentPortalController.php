@@ -14,7 +14,6 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Illuminate\Support\Carbon;
- 
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 
@@ -151,11 +150,23 @@ class InvestmentPortalController extends Controller
             ->whereNotNull('published_at')
             ->firstOrFail();
 
+$hasAlreadyProposed = auth()->check()
+    ? InvestmentProposal::query()
+        ->where('investment_request_id', $investmentRequest->id)
+        ->where('sender_user_id', auth()->id())
+        ->where('proposal_type', 'investment_offer')
+        ->exists()
+    : false;
+
+
         InvestmentRequest::whereKey($investmentRequest->id)->increment('views');
 
         $investmentRequest->refresh();
 
-        return view('portal.investments.requests.show', compact('investmentRequest'));
+       return view('portal.investments.requests.show', compact(
+            'investmentRequest',
+            'hasAlreadyProposed'
+        ));
     }
 
     /**
@@ -344,205 +355,7 @@ if (!$this->hasSeekingInvestmentRole()) {
     /**
      * বিনিয়োগ প্রত্যাশীর কাছে বিনিয়োগকারীর অফার পাঠানো।
      */
-    public function sendOfferToRequest(Request $request, string $slug)
-    {
-        $this->ensureInvestor();
-
-        $investmentRequest = InvestmentRequest::query()
-            ->where('slug', $slug)
-            ->where('status', 'published')
-            ->whereNotNull('published_at')
-            ->firstOrFail();
-
-        if ($investmentRequest->user_id === Auth::id()) {
-            return back()->with('error', 'নিজের প্রকাশিত আবেদনে বিনিয়োগ অফার পাঠানো যাবে না।');
-        }
-
-        if (
-            $investmentRequest->application_deadline &&
-            $investmentRequest->application_deadline->isPast()
-        ) {
-            return back()->with('error', 'এই আবেদনের সময়সীমা শেষ হয়েছে।');
-        }
-
-        $request->merge([
-            'proposed_amount' => $this->normalizeNumber($request->input('proposed_amount')),
-            'equity_percentage' => $this->normalizeNumber($request->input('equity_percentage')),
-            'profit_share_percentage' => $this->normalizeNumber($request->input('profit_share_percentage')),
-        ]);
-
-        $validated = $request->validate([
-            'proposed_amount' => ['required', 'numeric', 'gt:0', 'max:999999999999.99'],
-            'equity_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'profit_share_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'message' => ['required', 'string', 'min:10', 'max:5000'],
-        ], [
-            'proposed_amount.required' => 'আপনার বিনিয়োগের পরিমাণ লিখুন।',
-            'proposed_amount.numeric' => 'বিনিয়োগের পরিমাণ সঠিক নয়।',
-            'message.required' => 'আপনার প্রস্তাবের বিস্তারিত লিখুন।',
-            'message.min' => 'প্রস্তাবের বার্তা কমপক্ষে ১০ অক্ষরের হতে হবে।',
-        ]);
-
-        $alreadySent = InvestmentProposal::query()
-            ->where('investment_request_id', $investmentRequest->id)
-            ->where('sender_user_id', Auth::id())
-            ->where('proposal_type', 'investment_offer')
-            ->whereNotIn('status', ['withdrawn', 'rejected'])
-            ->exists();
-
-        if ($alreadySent) {
-            return back()->with('error', 'আপনি ইতিমধ্যে এই আবেদনকারীর কাছে অফার পাঠিয়েছেন।');
-        }
-
-        InvestmentProposal::create([
-            'investment_offer_id' => null,
-            'investment_request_id' => $investmentRequest->id,
-            'sender_user_id' => Auth::id(),
-            'receiver_user_id' => $investmentRequest->user_id,
-            'proposal_type' => 'investment_offer',
-            'proposed_amount' => $validated['proposed_amount'],
-            'equity_percentage' => $validated['equity_percentage'] ?? null,
-            'profit_share_percentage' => $validated['profit_share_percentage'] ?? null,
-            'message' => $validated['message'],
-            'status' => 'pending',
-        ]);
-
-        return redirect()
-            ->route('investments.requests.show', $investmentRequest->slug)
-            ->with('success', 'আপনার বিনিয়োগের প্রস্তাব সফলভাবে পাঠানো হয়েছে।');
-    }
-
-/**
- * উদ্যোক্তার বিনিয়োগের আবেদন ফর্ম।
- */
-public function createRequest(): View
-{
- 
-    return view('portal.investments.requests.create');
-}
-
-
-
-/**
- * উদ্যোক্তার বিনিয়োগের আবেদন সংরক্ষণ ও প্রকাশ।
- */
-public function storeRequest(Request $request)
-{
-    // বাংলা ও আরবি সংখ্যা ইংরেজিতে রূপান্তর।
-    $request->merge([
-        'amount_required' => $this->normalizeNumber(
-            $request->input('amount_required')
-        ),
-    ]);
-
-    $validated = $request->validate([
-        'amount_required' => [
-            'required',
-            'numeric',
-            'gt:0',
-            'max:999999999999.99',
-        ],
-
-        'business_stage' => [
-            'required',
-            'in:idea,startup,running,expansion',
-        ],
-
-        'investment_model' => [
-            'required',
-            'in:partnership,profit_share,equity,other',
-        ],
-
-        'fund_usage' => [
-            'required',
-            'string',
-            'min:10',
-            'max:5000',
-        ],
-
-        'business_idea_type' => [
-            'required',
-            'in:new,existing',
-        ],
-
-        'business_description' => [
-            'required',
-            'string',
-            'min:30',
-            'max:15000',
-        ],
-    ], [
-        'amount_required.required' => 'কত টাকা বিনিয়োগ প্রয়োজন তা লিখুন।',
-        'amount_required.numeric' => 'বিনিয়োগের পরিমাণ সঠিক নয়।',
-        'amount_required.gt' => 'বিনিয়োগের পরিমাণ শূন্যের বেশি হতে হবে।',
-        'amount_required.max' => 'বিনিয়োগের পরিমাণ নির্ধারিত সীমার বেশি।',
-
-        'business_stage.required' => 'ব্যবসার পর্যায় নির্বাচন করুন।',
-        'business_stage.in' => 'সঠিক ব্যবসার পর্যায় নির্বাচন করুন।',
-
-        'investment_model.required' => 'ব্যবসার মডেল নির্বাচন করুন।',
-        'investment_model.in' => 'সঠিক ব্যবসার মডেল নির্বাচন করুন।',
-
-        'fund_usage.required' => 'বিনিয়োগের অর্থ কোথায় ব্যবহার করবেন তা লিখুন।',
-        'fund_usage.min' => 'বিনিয়োগের অর্থ ব্যবহারের বিবরণ কমপক্ষে ১০ অক্ষরের হতে হবে।',
-        'fund_usage.max' => 'বিবরণ সর্বোচ্চ ৫০০০ অক্ষরের হতে পারবে।',
-
-        'business_idea_type.required' => 'ব্যবসার ধারণা নতুন নাকি বিদ্যমান তা নির্বাচন করুন।',
-        'business_idea_type.in' => 'সঠিক ব্যবসার ধরন নির্বাচন করুন।',
-
-        'business_description.required' => 'ব্যবসার বিস্তারিত বিবরণ লিখুন।',
-        'business_description.min' => 'ব্যবসার বিবরণ কমপক্ষে ৩০ অক্ষরের হতে হবে।',
-        'business_description.max' => 'ব্যবসার বিবরণ সর্বোচ্চ ১৫০০০ অক্ষরের হতে পারবে।',
-    ]);
-
-    // বিবরণ থেকে স্বয়ংক্রিয় শিরোনাম তৈরি।
-    $title = trim(strip_tags($validated['business_description']));
-
-    $title = Str::limit($title, 190, '');
-
-    if ($title === '') {
-        $title = 'বিনিয়োগের আবেদন';
-    }
-
-    // Unique slug তৈরি।
-    $baseSlug = Str::slug($title);
-
-    if ($baseSlug === '') {
-        $baseSlug = 'investment-request';
-    }
-
-    $slug = $baseSlug;
-    $counter = 1;
-
-    while (InvestmentRequest::where('slug', $slug)->exists()) {
-        $slug = $baseSlug . '-' . $counter;
-        $counter++;
-    }
-
-    // আবেদন সংরক্ষণ ও প্রকাশ।
-    InvestmentRequest::create([
-        'user_id' => Auth::id(),
-
-        'title' => $title,
-        'slug' => $slug,
-
-        'amount_required' => $validated['amount_required'],
-
-        'business_stage' => $validated['business_stage'],
-        'investment_model' => $validated['investment_model'],
-        'business_idea_type' => $validated['business_idea_type'],
-
-        'fund_usage' => $validated['fund_usage'],
-        'business_description' => $validated['business_description'],
-
-        'status' => 'published',
-        'published_at' => now(),
-    ]);
-
-    return redirect()
-        ->route('investments.requests.index')
-        ->with('success', 'আপনার বিনিয়োগের আবেদন সফলভাবে প্রকাশিত হয়েছে।');
-}
+  
 
 /**
  * বিনিয়োগকারীর অফারে আবেদন ফর্ম।
@@ -636,6 +449,151 @@ private function checkSeekingInvestmentRole(User $user): ?RedirectResponse
     return null;
 }
 
+
+/**
+ * Investor-এর জন্য আলাদা Proposal Form।
+ */
+public function createRequestProposal(string $slug): View
+{
+
+
+$alreadyApplied = InvestmentProposal::query()
+    ->where('investment_request_id', $investmentRequest->id)
+    ->where('sender_user_id', Auth::id())
+    ->where('proposal_type', 'investment_offer')
+    ->exists();
+
+if ($alreadyApplied) {
+    return redirect()
+        ->route('investments.requests.show', $investmentRequest->slug)
+        ->with('error', 'আপনি এই আবেদনে ইতোমধ্যে প্রস্তাব পাঠিয়েছেন।');
+}
+
+
+
+    $investmentRequest = InvestmentRequest::query()
+        ->where('slug', $slug)
+        ->where('status', 'published')
+        ->firstOrFail();
+
+    abort_if(
+        (int) $investmentRequest->user_id === (int) Auth::id(),
+        403,
+        'নিজের প্রকাশিত আবেদনে বিনিয়োগ প্রস্তাব পাঠানো যাবে না।'
+    );
+
+    return view(
+        'portal.investments.requests.proposal',
+        compact('investmentRequest')
+    );
+}
+
+
+/**
+ * Investor-এর প্রস্তাব সংরক্ষণ।
+ */
+public function sendOfferToRequest(Request $request, string $slug)
+{
+    $investmentRequest = InvestmentRequest::query()
+        ->where('slug', $slug)
+        ->where('status', 'published')
+        ->firstOrFail();
+
+    abort_if(
+        (int) $investmentRequest->user_id === (int) Auth::id(),
+        403,
+        'নিজের প্রকাশিত আবেদনে প্রস্তাব পাঠানো যাবে না।'
+    );
+
+    // বাংলা ও আরবি সংখ্যা ইংরেজিতে রূপান্তর।
+    foreach ([
+        'proposed_amount',
+        'equity_percentage',
+        'profit_share_percentage',
+    ] as $field) {
+        if ($request->filled($field)) {
+            $request->merge([
+                $field => $this->normalizeNumber($request->input($field)),
+            ]);
+        }
+    }
+
+    $validated = $request->validate([
+        'proposed_amount' => [
+            'required',
+            'numeric',
+            'gt:0',
+            'max:999999999999.99',
+        ],
+
+        'equity_percentage' => [
+            'nullable',
+            'numeric',
+            'between:0,100',
+        ],
+
+        'profit_share_percentage' => [
+            'nullable',
+            'numeric',
+            'between:0,100',
+        ],
+
+        'message' => [
+            'required',
+            'string',
+            'min:20',
+            'max:5000',
+        ],
+    ], [
+        'proposed_amount.required' => 'আপনি কত টাকা বিনিয়োগ করবেন তা লিখুন।',
+        'proposed_amount.numeric' => 'বিনিয়োগের পরিমাণ সঠিক নয়।',
+        'proposed_amount.gt' => 'বিনিয়োগের পরিমাণ শূন্যের বেশি হতে হবে।',
+
+        'equity_percentage.numeric' => 'মালিকানার অংশ সঠিক সংখ্যা হতে হবে।',
+        'equity_percentage.between' => 'মালিকানার অংশ ০ থেকে ১০০-এর মধ্যে হতে হবে।',
+
+        'profit_share_percentage.numeric' => 'লাভের অংশ সঠিক সংখ্যা হতে হবে।',
+        'profit_share_percentage.between' => 'লাভের অংশ ০ থেকে ১০০-এর মধ্যে হতে হবে।',
+
+        'message.required' => 'আপনার প্রস্তাব ও শর্তাবলি লিখুন।',
+        'message.min' => 'প্রস্তাবের বিবরণ কমপক্ষে ২০ অক্ষরের হতে হবে।',
+        'message.max' => 'প্রস্তাবের বিবরণ সর্বোচ্চ ৫০০০ অক্ষরের হতে পারবে।',
+    ]);
+
+    // একই Request-এ একই Investor-এর একাধিক Pending Proposal আটকানো।
+$alreadyApplied = InvestmentProposal::query()
+    ->where('investment_request_id', $investmentRequest->id)
+    ->where('sender_user_id', Auth::id())
+    ->where('proposal_type', 'investment_offer')
+    ->exists();
+
+if ($alreadyApplied) {
+    return redirect()
+        ->route('investments.requests.show', $investmentRequest->slug)
+        ->with('error', 'আপনি এই বিনিয়োগের আবেদনে ইতোমধ্যে একটি প্রস্তাব পাঠিয়েছেন। একই আবেদনে দ্বিতীয়বার প্রস্তাব পাঠানো যাবে না।');
+}
+
+    InvestmentProposal::create([
+        'investment_offer_id' => null,
+        'investment_request_id' => $investmentRequest->id,
+
+        'sender_user_id' => Auth::id(),
+        'receiver_user_id' => $investmentRequest->user_id,
+
+        'proposal_type' => 'investment_offer',
+
+        'proposed_amount' => $validated['proposed_amount'],
+        'equity_percentage' => $validated['equity_percentage'] ?? null,
+        'profit_share_percentage' => $validated['profit_share_percentage'] ?? null,
+
+        'message' => $validated['message'],
+        'status' => 'pending',
+    ]);
+
+    return redirect()
+        ->route('investments.requests.show', $investmentRequest->slug)
+        ->with('success', 'আপনার বিনিয়োগ প্রস্তাব সফলভাবে পাঠানো হয়েছে।');
+}
 
 
 

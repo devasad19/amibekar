@@ -3,95 +3,88 @@
 
 @section('content')
 
-<div class="max-w-7xl mx-auto px-4 py-6">
+<div class="space-y-6">
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div>
+        <h2 class="text-xl font-bold text-gray-800">
+            আমার আবেদন
+        </h2>
 
-        <div>
-            <h1 class="text-2xl font-bold text-gray-900">
-                আমার বিনিয়োগ আবেদন
-            </h1>
-            <p class="text-gray-500 mt-1">
-                আপনার প্রকাশিত ব্যবসায়িক বিনিয়োগের আবেদনসমূহ।
-            </p>
-        </div>
-
-        <a href="{{ route('investments.requests.create') }}"
-           class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-center font-semibold">
-            নতুন আবেদন প্রকাশ করুন
-        </a>
-
+        <p class="text-sm text-gray-500 mt-1">
+            বিভিন্ন বিনিয়োগকারীর প্রকাশিত Offer-এ আপনার পাঠানো আবেদনসমূহ।
+        </p>
     </div>
 
-    <div class="bg-white border rounded-xl overflow-hidden">
+
+    <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden">
 
         @forelse($applications as $application)
 
-            <div class="p-4 md:p-5 border-b last:border-0">
+            <div class="p-5 border-b border-gray-100 last:border-0">
 
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
                     <div class="min-w-0">
 
-                        <h2 class="font-bold text-gray-900">
-                            {{ $application->title }}
-                        </h2>
+                        <h3 class="font-bold text-gray-800">
+                            {{ $application->investmentOffer->title ?? 'বিনিয়োগকারীর Offer' }}
+                        </h3>
 
-                        @if($application->business_name)
-                            <p class="text-sm text-gray-500 mt-1">
-                                {{ $application->business_name }}
-                            </p>
-                        @endif
+                        <p class="text-sm text-gray-500 mt-1">
+                            বিনিয়োগকারী:
+                            {{ $application->receiver->name ?? 'নির্ধারিত নয়' }}
+                        </p>
 
                         <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600 mt-3">
 
                             <span>
-                                প্রয়োজন:
+                                প্রস্তাবিত অর্থ:
                                 <strong>
-                                    {{ number_format((float) $application->amount_required, 2) }} টাকা
+                                    ৳{{ number_format((float) $application->proposed_amount, 2) }}
                                 </strong>
                             </span>
 
                             <span>
-                                প্রস্তাব পেয়েছেন:
-                                <strong>
-                                    {{ $application->received_proposals_count }}
-                                </strong>
-                            </span>
-
-                            <span>
-                                প্রকাশ:
-                                {{ $application->published_at?->format('d-m-Y') ?? 'প্রকাশিত নয়' }}
+                                আবেদনের তারিখ:
+                                {{ $application->created_at?->format('d-m-Y') }}
                             </span>
 
                         </div>
 
-                    </div>
-
-                    <div class="flex items-center gap-3">
-
-                        @if($application->status === 'published')
-                            <span class="text-xs px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                                প্রকাশিত
-                            </span>
-                        @elseif($application->status === 'paused')
-                            <span class="text-xs px-3 py-1 rounded-full bg-amber-50 text-amber-700">
-                                স্থগিত
-                            </span>
-                        @elseif($application->status === 'closed')
-                            <span class="text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600">
-                                বন্ধ
-                            </span>
-                        @else
-                            <span class="text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600">
-                                খসড়া
-                            </span>
+                        @if($application->message)
+                            <p class="text-sm text-gray-500 mt-3 line-clamp-2">
+                                {{ $application->message }}
+                            </p>
                         @endif
 
-                        <a href="{{ route('dashboard.seeking-investment.my-applications.show', $application) }}"
-                           class="px-4 py-2 rounded-lg border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-sm font-semibold">
-                            বিস্তারিত
-                        </a>
+                    </div>
+
+
+                    <div class="shrink-0">
+
+                        @php
+                            $statusStyles = [
+                                'pending' => 'bg-amber-50 text-amber-700',
+                                'reviewed' => 'bg-blue-50 text-blue-700',
+                                'shortlisted' => 'bg-indigo-50 text-indigo-700',
+                                'accepted' => 'bg-emerald-50 text-emerald-700',
+                                'rejected' => 'bg-red-50 text-red-700',
+                                'withdrawn' => 'bg-gray-100 text-gray-600',
+                            ];
+
+                            $statusLabels = [
+                                'pending' => 'অপেক্ষমাণ',
+                                'reviewed' => 'পর্যালোচিত',
+                                'shortlisted' => 'সংক্ষিপ্ত তালিকায়',
+                                'accepted' => 'গৃহীত',
+                                'rejected' => 'প্রত্যাখ্যাত',
+                                'withdrawn' => 'প্রত্যাহার করা হয়েছে',
+                            ];
+                        @endphp
+
+                        <span class="inline-flex px-3 py-1.5 rounded-full text-xs font-semibold {{ $statusStyles[$application->status] ?? 'bg-gray-100 text-gray-600' }}">
+                            {{ $statusLabels[$application->status] ?? $application->status }}
+                        </span>
 
                     </div>
 
@@ -103,27 +96,32 @@
 
             <div class="p-10 text-center">
 
-                <h3 class="font-semibold text-gray-800">
-                    আপনি এখনো কোনো বিনিয়োগ আবেদন প্রকাশ করেননি।
+                <i class="fa-regular fa-paper-plane text-4xl text-gray-300"></i>
+
+                <h3 class="font-semibold text-gray-700 mt-3">
+                    আপনি এখনো কোনো বিনিয়োগকারীর কাছে আবেদন করেননি।
                 </h3>
 
-                <p class="text-sm text-gray-500 mt-2">
-                    আপনার ব্যবসার জন্য বিনিয়োগ প্রয়োজন হলে নতুন আবেদন প্রকাশ করুন।
+                <p class="text-sm text-gray-500 mt-1">
+                    বিনিয়োগকারীদের Offer দেখে উপযুক্ত Offer-এ আবেদন করুন।
                 </p>
 
-                <a href="{{ route('investments.requests.create') }}"
-                   class="inline-block mt-5 px-5 py-3 rounded-xl bg-emerald-600 text-white font-semibold">
-                    বিনিয়োগের আবেদন প্রকাশ করুন
+                <a href="{{ route('investments.offers.index') }}"
+                   class="inline-flex items-center gap-2 mt-5 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    বিনিয়োগকারীদের Offer দেখুন
+
                 </a>
 
             </div>
 
         @endforelse
 
-    </div>
+        <div class="px-5 py-4 border-t border-gray-100">
+            {{ $applications->links() }}
+        </div>
 
-    <div class="mt-6">
-        {{ $applications->links() }}
     </div>
 
 </div>

@@ -96,7 +96,7 @@
                     <label class="role-label">Profile Photo</label>
                     <input type="file" name="profile_photo" accept="image/*" class="role-input">
                     @if(!empty($data['profile_photo']))
-                        <img src="{{ asset('storage/'.$data['profile_photo']) }}"
+                        <img src="{{ asset('storage/app/public/'.$data['profile_photo']) }}"
                              class="mt-3 w-24 h-24 rounded-full object-cover border"
                              alt="Investor photo">
                     @endif

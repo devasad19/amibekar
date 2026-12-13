@@ -433,8 +433,7 @@ public function switch(\Illuminate\Http\Request $request)
 
 
 
-
-
+ 
 public function show(Role $role)
 {
     $user = auth()->user();
@@ -446,28 +445,29 @@ public function show(Role $role)
     abort_unless($hasAccess, 403);
 
 
-$dashboardViews = [
+    $dashboardViews = [
 
-    'job-seeker' => 'dashboard.roles.dashboards.job-seeker',
+        'job-seeker' => 'dashboard.roles.dashboards.job-seeker',
 
-    'worker' => 'dashboard.roles.dashboards.worker',
+        'worker' => 'dashboard.roles.dashboards.worker',
 
-    'employer' => 'dashboard.roles.dashboards.employer',
+        'employer' => 'dashboard.roles.dashboards.employer',
 
-    'entrepreneur' => 'dashboard.roles.dashboards.entrepreneur',
+        'entrepreneur' => 'dashboard.roles.dashboards.entrepreneur',
 
-    'investor' => 'dashboard.roles.dashboards.investor',
+        'investor' => 'dashboard.roles.dashboards.investor',
 
-    'seeking-investment' => 'dashboard.roles.dashboards.seeking-investment',
+        'seeking-investment' => 'dashboard.roles.dashboards.seeking-investment',
 
-    'learner' => 'dashboard.roles.dashboards.learner',
+        'learner' => 'dashboard.roles.dashboards.learner',
 
-    'trainer' => 'dashboard.roles.dashboards.trainer',
+        'trainer' => 'dashboard.roles.dashboards.trainer',
 
-];
+    ];
 
 
     abort_unless(isset($dashboardViews[$role->slug]), 404);
+
 
     $roleProfile = $user->roleProfiles()
         ->where('role_id', $role->id)
@@ -479,35 +479,38 @@ $dashboardViews = [
         ]);
     }
 
+
     session(['active_role_id' => $role->id]);
 
 
-$roleLabels = [
+    $roleLabels = [
 
-    'job-seeker' => 'চাকরিপ্রার্থী',
+        'job-seeker' => 'চাকরিপ্রার্থী',
 
-    'worker' => 'কর্মী',
+        'worker' => 'কর্মী',
 
-    'employer' => 'নিয়োগদাতা',
+        'employer' => 'নিয়োগদাতা',
 
-    'entrepreneur' => 'উদ্যোক্তা',
+        'entrepreneur' => 'উদ্যোক্তা',
 
-    'investor' => 'বিনিয়োগকারী',
+        'investor' => 'বিনিয়োগকারী',
 
-    'seeking-investment' => 'বিনিয়োগ প্রত্যাশী',
+        'seeking-investment' => 'বিনিয়োগ প্রত্যাশী',
 
-    'learner' => 'শিক্ষার্থী',
+        'learner' => 'শিক্ষার্থী',
 
-    'trainer' => 'প্রশিক্ষক',
+        'trainer' => 'প্রশিক্ষক',
 
-];
+    ];
 
 
     $roleLabel = $roleLabels[$role->slug];
     $dashboardView = $dashboardViews[$role->slug];
 
+
     // Default Dashboard Data
     $dashboardData = [];
+
 
     // Job Seeker Dashboard Data
     if ($role->slug === 'job-seeker') {
@@ -518,6 +521,7 @@ $roleLabels = [
         );
 
         $dashboardData = [
+
             'totalApplications' => (clone $applications)->count(),
 
             'pendingApplications' => (clone $applications)
@@ -541,15 +545,65 @@ $roleLabels = [
             'hasCv' => !empty(
                 $roleProfile->data['cv_file'] ?? null
             ),
+
         ];
     }
 
+
+    // Seeking Investment Dashboard Data
+    if ($role->slug === 'seeking-investment') {
+
+        // নিজের প্রকাশিত বিনিয়োগের আবেদন
+        $publishedRequests = \App\Models\InvestmentRequest::query()
+            ->where('user_id', $user->id)
+            ->where('status', 'published');
+
+        // বিনিয়োগকারীদের পাঠানো প্রস্তাব
+        $receivedProposals = \App\Models\InvestmentProposal::query()
+            ->where('proposal_type', 'investment_offer')
+            ->whereHas('investmentRequest', function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->where('status', 'published');
+            });
+
+        // অন্য বিনিয়োগকারীদের Offer-এ নিজের পাঠানো আবেদন
+        $myApplications = \App\Models\InvestmentProposal::query()
+            ->where('sender_user_id', $user->id)
+            ->where('proposal_type', 'application');
+
+        $dashboardData = [
+
+            // প্রকাশিত বিনিয়োগের আবেদন
+            'publishedRequestsCount' => (clone $publishedRequests)
+                ->count(),
+
+            // প্রাপ্ত বিনিয়োগ প্রস্তাব
+            'receivedProposalsCount' => (clone $receivedProposals)
+                ->count(),
+
+            // আমার আবেদন সংখ্যা
+            'myApplicationsCount' => (clone $myApplications)
+                ->count(),
+
+            // আমার সাম্প্রতিক আবেদন
+            'recentApplications' => (clone $myApplications)
+                ->with('investmentOffer')
+                ->latest()
+                ->take(5)
+                ->get(),
+
+        ];
+    }
+
+
     return view('dashboard.roles.show', array_merge([
+
         'user' => $user,
         'role' => $role,
         'roleLabel' => $roleLabel,
         'roleProfile' => $roleProfile,
         'dashboardView' => $dashboardView,
+
     ], $dashboardData));
 }
 

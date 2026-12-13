@@ -109,127 +109,68 @@
 
     {{-- বিনিয়োগকারীর প্রস্তাব পাঠানোর ফর্ম --}}
 
-    <div class="bg-white border rounded-2xl p-5 md:p-8 mt-7">
+  
+{{-- Investor-এর প্রস্তাব পাঠানোর ব্যবস্থা --}}
 
-        <h2 class="text-xl font-bold text-gray-900">
-            আপনি কি এই ব্যবসায় বিনিয়োগ করতে আগ্রহী?
-        </h2>
+<div class="bg-white border rounded-2xl p-5 md:p-8 mt-7">
 
-        <p class="text-sm text-gray-500 mt-2">
-            আপনার বিনিয়োগের পরিমাণ ও শর্তসহ প্রস্তাব পাঠান।
-        </p>
+    <h2 class="text-xl font-bold text-gray-900">
+        আপনি কি এই ব্যবসায় বিনিয়োগ করতে আগ্রহী?
+    </h2>
 
-        @auth
+    <p class="text-sm text-gray-500 mt-2">
+        বিনিয়োগের পরিমাণ ও শর্তসহ উদ্যোক্তার কাছে আপনার প্রস্তাব পাঠান।
+    </p>
 
-            @if(auth()->id() !== $investmentRequest->user_id)
+    @auth
 
-                <form method="POST"
-                      action="{{ route('investments.requests.proposals.store', $investmentRequest->slug) }}"
-                      class="mt-6 space-y-5">
+        @if((int) auth()->id() === (int) $investmentRequest->user_id)
 
-                    @csrf
+            <p class="mt-5 text-amber-700 bg-amber-50 p-4 rounded-lg">
+                এটি আপনার নিজের প্রকাশিত বিনিয়োগের আবেদন।
+            </p>
 
-                    <div>
-                        <label class="block text-sm font-semibold mb-2">
-                            আপনি কত টাকা বিনিয়োগ করবেন?
-                        </label>
+        @elseif($hasAlreadyProposed)
 
-                        <input type="text"
-                               inputmode="decimal"
-                               name="proposed_amount"
-                               value="{{ old('proposed_amount') }}"
-                               required
-                               placeholder="যেমন: ৫০০০০"
-                               class="w-full border rounded-lg px-4 py-3">
-
-                        @error('proposed_amount')
-                            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div class="grid sm:grid-cols-2 gap-5">
-
-                        <div>
-                            <label class="block text-sm font-semibold mb-2">
-                                মালিকানার অংশ (%) (ঐচ্ছিক)
-                            </label>
-
-                            <input type="text"
-                                   inputmode="decimal"
-                                   name="equity_percentage"
-                                   value="{{ old('equity_percentage') }}"
-                                   placeholder="যেমন: ২০"
-                                   class="w-full border rounded-lg px-4 py-3">
-
-                            @error('equity_percentage')
-                                <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-semibold mb-2">
-                                লাভের অংশ (%) (ঐচ্ছিক)
-                            </label>
-
-                            <input type="text"
-                                   inputmode="decimal"
-                                   name="profit_share_percentage"
-                                   value="{{ old('profit_share_percentage') }}"
-                                   placeholder="যেমন: ৩০"
-                                   class="w-full border rounded-lg px-4 py-3">
-
-                            @error('profit_share_percentage')
-                                <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-semibold mb-2">
-                            আপনার প্রস্তাব ও শর্তাবলি
-                        </label>
-
-                        <textarea name="message" rows="5" required
-                                  placeholder="বিনিয়োগের পদ্ধতি, শর্ত, অভিজ্ঞতা ও অন্যান্য তথ্য লিখুন..."
-                                  class="w-full border rounded-lg px-4 py-3">{{ old('message') }}</textarea>
-
-                        @error('message')
-                            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <button type="submit"
-                            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-7 py-3 rounded-lg">
-                        বিনিয়োগের প্রস্তাব পাঠান
-                    </button>
-
-                </form>
-
-            @else
-
-                <p class="mt-5 text-amber-700 bg-amber-50 p-4 rounded-lg">
-                    এটি আপনার নিজের প্রকাশিত বিনিয়োগের আবেদন।
+            <div class="mt-5 bg-green-50 border border-green-200 rounded-xl p-4">
+                <p class="font-semibold text-green-800">
+                    <i class="fa-solid fa-circle-check mr-1"></i>
+                    আপনি ইতোমধ্যে এই আবেদনে বিনিয়োগের প্রস্তাব পাঠিয়েছেন।
                 </p>
 
-            @endif
+                <p class="text-sm text-green-700 mt-1">
+                    একই আবেদনে দ্বিতীয়বার প্রস্তাব পাঠানো যাবে না।
+                </p>
+            </div>
 
         @else
 
-            <div class="mt-5 bg-gray-50 rounded-xl p-5">
-                <p class="text-gray-600 mb-4">
-                    বিনিয়োগের প্রস্তাব পাঠাতে প্রথমে লগইন করুন।
-                </p>
+            <a href="{{ route('investments.requests.proposals.create', $investmentRequest->slug) }}"
+               class="inline-flex items-center gap-2 mt-5 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl">
+                <i class="fa-regular fa-paper-plane"></i>
+                বিনিয়োগের প্রস্তাব দিন
+            </a>
 
-                <a href="{{ route('login') }}"
-                   class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">
-                    লগইন করুন
-                </a>
-            </div>
+        @endif
 
-        @endauth
+    @else
 
-    </div>
+        <div class="mt-5 bg-gray-50 rounded-xl p-5">
+
+            <p class="text-gray-600 mb-4">
+                বিনিয়োগের প্রস্তাব পাঠাতে প্রথমে লগইন করুন।
+            </p>
+
+            <a href="{{ route('login') }}"
+               class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">
+                লগইন করুন
+            </a>
+
+        </div>
+
+    @endauth
+
+</div>
 
 </section>
 

@@ -5,57 +5,120 @@
 @section('content')
 
 {{-- Hero --}}
-<section class="bg-gradient-to-br from-emerald-700 to-emerald-500 text-white">
 
-    <div class="max-w-7xl mx-auto px-4 py-16 md:py-24">
+ 
+{{-- Hero Section --}}
+<section class="relative isolate overflow-hidden bg-emerald-950 text-white">
+
+    {{-- Background Image --}}
+    <div class="absolute inset-0 -z-20">
+        <img
+            src="{{ asset('public/images/hero-bg.png') }}"
+            alt="Amibekar Employment Platform"
+            class="w-full h-full object-cover object-center"
+        >
+    </div>
+
+    <div class="absolute inset-0 -z-10 bg-black/20"></div>
+    <div class="max-w-7xl mx-auto px-4 py-14 md:py-20 lg:py-24">
 
         <div class="max-w-3xl mx-auto text-center">
 
-            <span class="inline-block px-4 py-1.5 rounded-full
-                bg-white/15 text-sm mb-5">
-                সবার জন্য কর্মসংস্থানের সুযোগ
-            </span>
+          
 
-            <h1 class="text-3xl md:text-5xl font-bold leading-tight">
-                আপনার কাজের সন্ধান শুরু হোক এখান থেকেই
+            {{-- Main Heading --}}
+            <h1 class="text-3xl sm:text-4xl text-white md:text-5xl
+                       font-extrabold leading-tight mt-6
+                       text-slate-950 drop-shadow-sm">
+
+                কাজ খুঁজুন, দক্ষতা কাজে লাগান,
+
+                <span class="block text-emerald-800 mt-2">
+                    নিজেই তৈরি করুন কর্মসংস্থান
+                </span>
+
             </h1>
 
-            <p class="mt-5 text-emerald-50 text-base md:text-lg">
-                চাকরি খুঁজুন, স্থানীয় কাজ খুঁজুন,
-                নিজের দক্ষতা কাজে লাগান।
+            {{-- Description --}}
+            <p class="mt-5 text-slate-900 text-sm md:text-lg
+                      leading-7 font-semibold max-w-2xl mx-auto
+                      bg-white/60 backdrop-blur-sm
+                      rounded-xl px-4 py-3">
+
+                চাকরি, স্থানীয় কাজ, ফ্রিল্যান্সিং, ব্যবসা ও বিনিয়োগের সুযোগ
+                খুঁজুন এক জায়গায়। আপনার দক্ষতা ও উদ্যোগকে এগিয়ে নিন Amibekar-এর মাধ্যমে।
+
             </p>
 
+            {{-- Search Form --}}
             <form action="{{ route('jobs.index') }}"
-                method="GET"
-                class="mt-9 bg-white rounded-xl p-2
-                flex flex-col sm:flex-row gap-2 shadow-xl">
+                  method="GET"
+                  class="mt-8 bg-white rounded-xl p-2
+                         flex flex-col sm:flex-row gap-2 shadow-2xl">
 
-                <input type="text"
-                    name="q"
-                    placeholder="কী ধরনের চাকরি খুঁজছেন?"
-                    class="flex-1 px-4 py-3 text-gray-800
-                    outline-none rounded-lg">
+                <div class="flex-1 flex items-center px-3">
+
+                    <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ request('q') }}"
+                        placeholder="কী ধরনের চাকরি বা কাজ খুঁজছেন?"
+                        class="w-full px-3 py-3 text-gray-800
+                               outline-none rounded-lg text-sm md:text-base"
+                    >
+
+                </div>
 
                 <button type="submit"
-                    class="bg-emerald-600 hover:bg-emerald-700
-                    text-white font-semibold px-7 py-3 rounded-lg">
-                    চাকরি খুঁজুন
+                        class="bg-emerald-700 hover:bg-emerald-800
+                               text-white font-bold px-8 py-3
+                               rounded-lg transition">
+
+                    <i class="fa-solid fa-search mr-2"></i>
+                    খুঁজুন
+
                 </button>
 
             </form>
 
-            <div class="mt-5 flex flex-wrap justify-center gap-3">
+            {{-- Action Buttons --}}
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
 
                 <a href="{{ route('jobs.index') }}"
-                    class="px-5 py-2.5 rounded-lg bg-white
-                    text-emerald-700 font-semibold text-sm">
-                    চাকরি দেখুন
+                   class="inline-flex items-center gap-2
+                          px-5 py-3 rounded-lg bg-white
+                          text-emerald-900 font-bold text-sm
+                          shadow-lg hover:bg-emerald-50 transition">
+
+                    <i class="fa-solid fa-briefcase"></i>
+                    চাকরি খুঁজুন
+
                 </a>
 
                 <a href="{{ route('works.index') }}"
-                    class="px-5 py-2.5 rounded-lg border border-white/60
-                    hover:bg-white/10 font-semibold text-sm">
-                    স্থানীয় কাজ দেখুন
+                   class="inline-flex items-center gap-2
+                          px-5 py-3 rounded-lg
+                          bg-slate-900/80 border border-white/70
+                          text-white font-bold text-sm
+                          hover:bg-slate-900 transition">
+
+                    <i class="fa-solid fa-people-group"></i>
+                    স্থানীয় কাজ খুঁজুন
+
+                </a>
+
+                <a href="{{ route('login') }}"
+                   class="inline-flex items-center gap-2
+                          px-5 py-3 rounded-lg
+                          bg-emerald-700 text-white
+                          font-bold text-sm shadow-lg
+                          hover:bg-emerald-800 transition">
+
+                    <i class="fa-solid fa-plus"></i>
+                    কাজ প্রকাশ করুন
+
                 </a>
 
             </div>
@@ -67,40 +130,7 @@
 </section>
 
 
-{{-- Statistics --}}
-<section class="max-w-7xl mx-auto px-4 -mt-8 relative">
 
-    <div class="grid grid-cols-2 gap-4">
-
-        <div class="bg-white rounded-xl shadow-sm border
-            border-gray-100 p-5 text-center">
-
-            <div class="text-3xl font-bold text-emerald-600">
-                {{ number_format($jobCount) }}
-            </div>
-
-            <div class="text-sm text-gray-500 mt-1">
-                প্রকাশিত চাকরি
-            </div>
-
-        </div>
-
-        <div class="bg-white rounded-xl shadow-sm border
-            border-gray-100 p-5 text-center">
-
-            <div class="text-3xl font-bold text-emerald-600">
-                {{ number_format($workCount) }}
-            </div>
-
-            <div class="text-sm text-gray-500 mt-1">
-                প্রকাশিত স্থানীয় কাজ
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
 
 
 {{-- Job Categories --}}
@@ -158,72 +188,67 @@
 
 
 {{-- Latest Jobs --}}
-<section class="bg-white border-y border-gray-100">
 
-    <div class="max-w-7xl mx-auto px-4 py-14">
+{{-- Jobs and Local Works --}}
+<section class="max-w-7xl mx-auto px-4 py-9">
 
-        <div class="flex justify-between items-center mb-7">
+    {{-- Latest Jobs --}}
+    <div class="mb-9">
+
+        <div class="flex items-center justify-between mb-5">
 
             <div>
-                <h2 class="text-2xl font-bold text-gray-900">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900">
                     সর্বশেষ চাকরি
                 </h2>
-
-                <p class="text-gray-500 text-sm mt-2">
+                <p class="text-gray-500 text-xs md:text-sm mt-1">
                     নতুন প্রকাশিত চাকরির সুযোগ।
                 </p>
             </div>
 
             <a href="{{ route('jobs.index') }}"
-                class="text-emerald-600 text-sm font-semibold">
+               class="text-emerald-600 text-sm font-semibold">
                 সব চাকরি →
             </a>
 
         </div>
 
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
             @forelse($latestJobs as $job)
 
                 <a href="{{ route('jobs.show', $job->slug) }}"
-                    class="border border-gray-200 rounded-xl p-5
-                    hover:border-emerald-400 hover:shadow-sm transition">
+                   class="border border-gray-200 rounded-xl p-4 hover:border-emerald-400 hover:shadow-sm transition">
 
-                    <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
 
-                        <div>
-                            <h3 class="font-bold text-gray-900">
-                                {{ $job->title }}
-                            </h3>
+                        <h3 class="font-bold text-gray-900 text-sm md:text-base leading-6">
+                            {{ \Illuminate\Support\Str::limit($job->title, 55) }}
+                        </h3>
 
-                            <p class="text-sm text-gray-500 mt-2">
-                                {{ $job->organization->name }}
-                            </p>
-                        </div>
-
-                        <span class="text-xs px-2 py-1 rounded
-                            bg-emerald-50 text-emerald-700">
+                        <span class="shrink-0 text-xs px-2 py-1 rounded bg-emerald-50 text-emerald-700">
                             নতুন
                         </span>
 
                     </div>
 
-                    <div class="mt-5 space-y-2 text-sm text-gray-500">
+                    <p class="text-sm text-gray-500 mt-1">
+                        {{ $job->organization?->name ?? 'প্রতিষ্ঠানের নাম উল্লেখ নেই' }}
+                    </p>
 
-                        <p>
-                            📍 {{ $job->location?->name ?? 'স্থান উল্লেখ নেই' }}
-                        </p>
+                    <div class="mt-4 space-y-2 text-xs md:text-sm text-gray-500">
 
-                        <p>
-                            💼 {{ $job->employment_type ?? 'চাকরির ধরন উল্লেখ নেই' }}
-                        </p>
+                        <p>📍 {{ $job->location?->name ?? 'স্থান উল্লেখ নেই' }}</p>
+
+                        <p>💼 {{ $job->employment_type ?? 'চাকরির ধরন উল্লেখ নেই' }}</p>
 
                         <p>
                             💰
                             @if($job->salary_min || $job->salary_max)
-                                {{ $job->salary_min ?? '—' }}
+                                {{ $job->salary_min ? number_format((float) $job->salary_min) : '—' }}
                                 -
-                                {{ $job->salary_max ?? '—' }} টাকা
+                                {{ $job->salary_max ? number_format((float) $job->salary_max) : '—' }}
+                                টাকা
                             @else
                                 বেতন আলোচনা সাপেক্ষে
                             @endif
@@ -231,11 +256,15 @@
 
                     </div>
 
+                    <div class="mt-4 pt-3 border-t border-gray-100 text-xs font-semibold text-emerald-600">
+                        বিস্তারিত দেখুন →
+                    </div>
+
                 </a>
 
             @empty
 
-                <div class="col-span-full text-center py-10 text-gray-500">
+                <div class="col-span-full text-center py-7 text-gray-500 border border-dashed rounded-xl">
                     এখনো কোনো চাকরি প্রকাশিত হয়নি।
                 </div>
 
@@ -245,7 +274,81 @@
 
     </div>
 
+
+    {{-- Latest Local Works --}}
+    <div>
+
+        <div class="flex items-center justify-between mb-5">
+
+            <div>
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900">
+                    স্থানীয় কাজের সুযোগ
+                </h2>
+
+                <p class="text-gray-500 text-xs md:text-sm mt-1">
+                    দৈনিক, অস্থায়ী ও দক্ষতাভিত্তিক কাজ।
+                </p>
+            </div>
+
+            <a href="{{ route('works.index') }}"
+               class="text-emerald-600 text-sm font-semibold">
+                সব কাজ →
+            </a>
+
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+            @forelse($latestWorks as $work)
+
+                <a href="{{ route('works.show', $work->slug) }}"
+                   class="border border-gray-200 rounded-xl p-4 hover:border-emerald-400 hover:shadow-sm transition">
+
+                    <h3 class="font-bold text-gray-900 text-sm md:text-base leading-6">
+                        {{ \Illuminate\Support\Str::limit($work->title, 55) }}
+                    </h3>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        {{ $work->poster?->name ?? 'কাজ প্রকাশকারী' }}
+                    </p>
+
+                    <div class="mt-4 space-y-2 text-xs md:text-sm text-gray-500">
+
+                        <p>📍 {{ $work->location?->name ?? 'স্থান উল্লেখ নেই' }}</p>
+
+                        <p>👥 প্রয়োজন {{ $work->workers_needed }} জন</p>
+
+                        <p>
+                            💰
+                            @if($work->payment_amount)
+                                {{ number_format((float) $work->payment_amount, 2) }} টাকা
+                            @else
+                                আলোচনা সাপেক্ষে
+                            @endif
+                        </p>
+
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-gray-100 text-xs font-semibold text-emerald-600">
+                        বিস্তারিত দেখুন →
+                    </div>
+
+                </a>
+
+            @empty
+
+                <div class="col-span-full text-center py-7 text-gray-500 border border-dashed rounded-xl">
+                    এখনো কোনো স্থানীয় কাজ প্রকাশিত হয়নি।
+                </div>
+
+            @endforelse
+
+        </div>
+
+    </div>
+
 </section>
+
 
 
 {{-- Business Opportunities & Partnerships --}}

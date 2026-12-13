@@ -264,11 +264,12 @@
                     আপনার অথবা ব্যবসার প্রতিনিধির ছবি যুক্ত করতে পারেন।
                 </p>
             </div>
+ 
 
             @if (!empty($data['profile_photo']))
                 <div class="flex items-center gap-4">
                     <img
-                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($data['profile_photo']) }}"
+                        src="{{ asset('storage/app/public/'. $data['profile_photo']) }}"
                         alt="প্রোফাইল ছবি"
                         class="w-20 h-20 rounded-xl object-cover border border-gray-200"
                     >

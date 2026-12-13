@@ -374,47 +374,38 @@
         {{-- ================================================= --}}
 
         @elseif($roleSlug === 'seeking-investment')
+ <div class="space-y-2">
 
-
-<div class="space-y-2">
-
-    <div class="px-4 text-xs font-bold text-gray-400">
-        বিনিয়োগ অনুসন্ধান ও ব্যবস্থাপনা
+    <div class="px-4 pt-4 pb-2 text-xs font-bold uppercase tracking-wider text-gray-400">
+        বিনিয়োগ ব্যবস্থাপনা
     </div>
 
+    {{-- বিনিয়োগ প্রত্যাশীর প্রোফাইল --}}
     <a href="{{ route('dashboard.roles.setup', ['role' => 'seeking-investment']) }}"
-       class="sidebar-link {{ request()->routeIs('dashboard.roles.setup') && request()->route('role')?->slug === 'seeking-investment' ? 'sidebar-active' : '' }}">
-        👤 বিনিয়োগ প্রত্যাশীর প্রোফাইল
+       class="sidebar-link {{ request()->routeIs('dashboard.roles.setup') && (request()->route('role')?->slug ?? request()->route('role')) === 'seeking-investment' ? 'sidebar-active' : '' }}">
+        <i class="fa-regular fa-user w-5"></i>
+        <span>বিনিয়োগ প্রত্যাশীর প্রোফাইল</span>
     </a>
 
-    <a href="{{ route('dashboard.modules.show', ['module' => 'find-investors']) }}"
-       class="sidebar-link">
-        🔍 বিনিয়োগকারী খুঁজুন
+    {{-- বিনিয়োগের আবেদন প্রকাশ --}}
+    <a href="{{ route('dashboard.seeking-investment.requests.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.seeking-investment.requests.*') ? 'sidebar-active' : '' }}">
+        <i class="fa-solid fa-bullhorn w-5"></i>
+        <span>বিনিয়োগের আবেদন প্রকাশ</span>
     </a>
 
-    <a href="{{ route('dashboard.modules.show', ['module' => 'investment-requests']) }}"
-       class="sidebar-link">
-        📢 বিনিয়োগের আবেদন প্রকাশ
+    {{-- প্রাপ্ত প্রস্তাবসমূহ --}}
+    <a href="{{ route('dashboard.seeking-investment.proposals.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.seeking-investment.proposals.*') ? 'sidebar-active' : '' }}">
+        <i class="fa-regular fa-handshake w-5"></i>
+        <span>প্রাপ্ত প্রস্তাবসমূহ</span>
     </a>
 
-    <a href="{{ route('dashboard.modules.show', ['module' => 'received-investment-proposals']) }}"
-       class="sidebar-link">
-        📑 প্রাপ্ত বিনিয়োগ প্রস্তাব
-    </a>
-
-    <a href="{{ route('dashboard.modules.show', ['module' => 'seeking-investment-partnerships']) }}"
-       class="sidebar-link">
-        🤝 পার্টনারশিপ
-    </a>
-
-    <a href="{{ route('dashboard.modules.show', ['module' => 'seeking-investment-applications']) }}"
-       class="sidebar-link">
-        📨 আমার আবেদন
-    </a>
-
-    <a href="{{ route('dashboard.modules.show', ['module' => 'investment-request-activities']) }}"
-       class="sidebar-link">
-        📜 কার্যক্রম
+    {{-- আমার আবেদন --}}
+    <a href="{{ route('dashboard.seeking-investment.applications.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.seeking-investment.applications.*') ? 'sidebar-active' : '' }}">
+        <i class="fa-regular fa-paper-plane w-5"></i>
+        <span>আমার আবেদন</span>
     </a>
 
 </div>

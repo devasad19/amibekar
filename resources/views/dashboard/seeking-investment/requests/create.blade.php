@@ -1,5 +1,5 @@
 
-@extends('layouts.portal')
+@extends('layouts.dashboard')
 
 @section('title', 'বিনিয়োগের আবেদন প্রকাশ | Amibekar.com')
 
@@ -21,7 +21,7 @@
     <div class="bg-white border border-gray-200 rounded-2xl p-5 md:p-8">
 
         <form method="POST"
-              action="{{ route('investments.requests.store') }}"
+              action="{{ route('dashboard.seeking-investment.requests.store') }}"
               class="space-y-8">
 
             @csrf

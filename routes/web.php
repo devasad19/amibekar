@@ -98,13 +98,20 @@ Route::prefix('investments')->name('investments.')->group(function () {
     Route::get('/requests', [InvestmentPortalController::class, 'requests'])
         ->name('requests.index');
 
-    Route::get('/requests/create', [InvestmentPortalController::class, 'createRequest'])
-        ->middleware('auth')
-        ->name('requests.create');
 
-    Route::post('/requests', [InvestmentPortalController::class, 'storeRequest'])
-        ->middleware('auth')
-        ->name('requests.store');
+// আলাদা প্রস্তাব Form দেখানো
+Route::get('/requests/{slug}/proposal', [
+    InvestmentPortalController::class,
+    'createRequestProposal'
+])->middleware('auth')->name('requests.proposals.create');
+
+// Investor-এর প্রস্তাব Submit
+Route::post('/requests/{slug}/proposal', [
+    InvestmentPortalController::class,
+    'sendOfferToRequest'
+])->middleware('auth')->name('requests.proposals.store');
+
+
 
     Route::get('/requests/{slug}', [InvestmentPortalController::class, 'showRequest'])
         ->name('requests.show');
@@ -149,8 +156,9 @@ Route::prefix('dashboard/investor')
             'updateStatus'
         ])->name('investment-offers.applications.status');
 
-        Route::get('/offers', [InvestmentOfferController::class, 'index'])
-            ->name('offers.index');
+        
+
+
 
     });
 
@@ -252,43 +260,7 @@ Route::middleware('guest')->group(function () {
 | Authenticated Dashboard Routes
 |--------------------------------------------------------------------------
 */
-
-
-
-Route::middleware(['auth'])
-    ->prefix('dashboard/seeking-investment')
-    ->name('dashboard.seeking-investment.')
-    ->group(function () {
-
-        // প্রাপ্ত বিনিয়োগ প্রস্তাব
-        Route::get('/proposals', [
-            SeekingInvestmentController::class,
-            'receivedProposals'
-        ])->name('proposals.index');
-
-        Route::get('/proposals/{proposal}', [
-            SeekingInvestmentController::class,
-            'showProposal'
-        ])->name('proposals.show');
-
-        Route::patch('/proposals/{proposal}/status', [
-            SeekingInvestmentController::class,
-            'updateProposalStatus'
-        ])->name('proposals.status');
-
-
-        // আমার বিনিয়োগ আবেদন
-        Route::get('/my-applications', [
-            SeekingInvestmentController::class,
-            'myApplications'
-        ])->name('my-applications.index');
-
-        Route::get('/my-applications/{investmentRequest}', [
-            SeekingInvestmentController::class,
-            'showMyApplication'
-        ])->name('my-applications.show');
-
-    });
+ 
 
 
 
@@ -347,7 +319,77 @@ Route::get(
         Route::put('/profile', [ProfileController::class, 'update'])
             ->name('profile.update');
 
+
+            
  
+Route::prefix('seeking-investment')
+    ->name('seeking-investment.')
+    ->group(function () {
+
+
+    Route::get('/requests/create', [SeekingInvestmentController::class, 'createRequest'])
+        ->middleware('auth')
+        ->name('requests.create');
+
+    Route::post('/requests', [SeekingInvestmentController::class, 'storeRequest'])
+        ->middleware('auth')
+        ->name('requests.store');
+
+
+        // নিজের প্রকাশিত বিনিয়োগের আবেদন
+// নিজের প্রকাশিত বিনিয়োগের আবেদন
+Route::get('/requests', [
+    SeekingInvestmentController::class,
+    'myApplications'
+])->name('requests.index');
+
+Route::get('/my-applications/{investmentRequest}', [
+    SeekingInvestmentController::class,
+    'showMyApplication'
+])->name('my-applications.show');
+
+        Route::get('/requests/{investmentRequest}', [
+            SeekingInvestmentController::class,
+            'showMyApplication'
+        ])->name('requests.show');
+
+
+        // নিজের প্রকাশিত আবেদনের বিপরীতে পাওয়া প্রস্তাব
+        Route::get('/proposals', [
+            SeekingInvestmentController::class,
+            'receivedProposals'
+        ])->name('proposals.index');
+
+        Route::get('/proposals/{proposal}', [
+            SeekingInvestmentController::class,
+            'showProposal'
+        ])->name('proposals.show');
+
+        Route::patch('/proposals/{proposal}/status', [
+            SeekingInvestmentController::class,
+            'updateProposalStatus'
+        ])->name('proposals.status');
+
+
+        // অন্য Investor-এর Offer-এ নিজের পাঠানো আবেদন
+        Route::get('/applications', [
+            SeekingInvestmentController::class,
+            'applications'
+        ])->name('applications.index');
+
+
+
+
+
+
+
+    });
+
+
+
+
+
+
 
 // Investor Routes
 Route::prefix('investor')
